@@ -61,12 +61,12 @@ export function reviewEstimate(input: ReviewInput): ReviewSuggestion[] {
     if (byAssembly || byTrade) add(r.suggestAssemblyCode, r.suggestLabel, r.reason, "RULE");
   }
 
-  // Templates: if an estimate shares at least 2 scopes (or half) with a template,
-  // the template's remaining scopes are worth a look.
+  // Templates: only when the estimate clearly resembles a template (≥ 2 shared
+  // scopes covering at least half of the template) are its remaining scopes suggested.
   for (const t of input.templates) {
-    const overlap = t.assemblyCodes.filter((c) => present.has(c)).length;
-    if (overlap === 0) continue;
-    if (overlap < 2 && overlap / t.assemblyCodes.length < 0.5) continue;
+    const overlap = new Set(t.assemblyCodes.filter((c) => present.has(c))).size;
+    const size = new Set(t.assemblyCodes).size;
+    if (overlap < 2 || overlap / size < 0.5) continue;
     for (const code of t.assemblyCodes) {
       add(code, input.assemblyNames[code] ?? code, `Commonly included in "${t.name}" estimates`, "TEMPLATE");
     }

@@ -90,7 +90,7 @@ export function SignInForm({ next, google }: { next?: string; google: boolean })
   );
 }
 
-export function SignUpForm({ next, google }: { next?: string; google: boolean }) {
+export function SignUpForm({ next, google, plan }: { next?: string; google: boolean; plan?: string }) {
   const [state, action, pending] = useActionState(signUpAction, {});
   return (
     <div className="space-y-5">
@@ -102,6 +102,7 @@ export function SignUpForm({ next, google }: { next?: string; google: boolean })
       )}
       <form action={action} className="space-y-4">
         <input type="hidden" name="next" value={next ?? "/app"} />
+        <input type="hidden" name="plan" value={plan ?? ""} />
         <div className="space-y-1.5">
           <Label htmlFor="fullName">Your name</Label>
           <Input id="fullName" name="fullName" autoComplete="name" required defaultValue={state.fields?.fullName} />

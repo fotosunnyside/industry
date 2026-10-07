@@ -40,6 +40,8 @@ export async function signUpAction(_: AuthState, form: FormData): Promise<AuthSt
   const ip = await clientIp();
   if (!rateLimit(`signup:${ip}`, 10, 60 * 60 * 1000).ok) return { error: "Too many sign-up attempts. Try again later.", fields };
   const next = safeNext(form.get("next"));
+  const planRaw = String(form.get("plan") ?? "");
+  const plan = ["FREE", "SOLO", "PRO", "COMPANY"].includes(planRaw) ? `&plan=${planRaw}` : "";
   const { fullName, email, password } = parsed.data;
 
   if (isSupabaseAuthEnabled()) {
@@ -54,7 +56,7 @@ export async function signUpAction(_: AuthState, form: FormData): Promise<AuthSt
       await withService((tx) => tx`insert into users (id, email, full_name) values (${data.user!.id}, ${email}, ${fullName}) on conflict (id) do nothing`);
     }
     if (!data.session) return { message: "Check your email to confirm your account, then sign in." };
-    redirect(`/app/onboarding?next=${encodeURIComponent(next)}`);
+    redirect(`/app/onboarding?next=${encodeURIComponent(next)}${plan}`);
   }
 
   const created = await withService(async (tx) => {
@@ -66,7 +68,7 @@ export async function signUpAction(_: AuthState, form: FormData): Promise<AuthSt
   });
   if (!created) return { error: "An account with that email already exists. Sign in instead.", fields };
   await createLocalSession(created, email);
-  redirect(`/app/onboarding?next=${encodeURIComponent(next)}`);
+  redirect(`/app/onboarding?next=${encodeURIComponent(next)}${plan}`);
 }
 
 export async function signInAction(_: AuthState, form: FormData): Promise<AuthState> {
