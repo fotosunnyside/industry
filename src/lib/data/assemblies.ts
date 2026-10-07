@@ -76,9 +76,15 @@ export async function saveAssembly(
     if ((ex.companyId ?? null) !== (args.companyId ?? null)) throw new AssemblyValidationError("You can only edit your own assemblies. Duplicate it first.");
     lineageId = ex.lineageId;
     const [{ max }] = await tx<{ max: number }[]>`select max(version)::int as max from assemblies where lineage_id = ${ex.lineageId}`;
-    if (ex.status === "DRAFT" || ex.status === "IN_REVIEW") {
-      reuseId = ex.id;
-      version = ex.version;
+    // Reuse an unpublished version instead of stacking drafts on top of each other.
+    const [pending] = ex.status === "DRAFT" || ex.status === "IN_REVIEW"
+      ? [{ id: ex.id, version: ex.version }]
+      : await tx<{ id: string; version: number }[]>`
+          select id, version from assemblies where lineage_id = ${ex.lineageId} and status in ('DRAFT', 'IN_REVIEW') and version > ${ex.version}
+          order by version desc limit 1`;
+    if (pending) {
+      reuseId = pending.id;
+      version = pending.version;
     } else {
       version = max + 1;
     }
@@ -106,16 +112,24 @@ export async function saveAssembly(
              trade_key = ${d.tradeKey}, estimate_unit = ${d.estimateUnit}, primary_input = ${d.primaryInput}, inputs = ${tx.json(d.inputs as never)},
              derived = ${tx.json(d.derived as never)}, status = ${args.status}, published_at = case when ${args.status} = 'PUBLISHED' then now() else published_at end
              where id = ${reuseId}`;
+    if (args.status === "PUBLISHED") {
+      // Two statements: the "one current code" unique index is checked row by row.
+      await tx`update assemblies set is_current = false where lineage_id = ${lineageId} and id <> ${reuseId}`;
+      await tx`update assemblies set is_current = true where id = ${reuseId}`;
+    }
     await tx`delete from assembly_components where assembly_id = ${reuseId}`;
     await tx`delete from assembly_modifiers where assembly_id = ${reuseId}`;
     assemblyId = reuseId;
   } else {
-    if (lineageId) await tx`update assemblies set is_current = false where lineage_id = ${lineageId}`;
+    // A new draft/in-review version must not hide the published one from estimators:
+    // the published version stays current until the new version is published.
+    const becomesCurrent = !lineageId || args.status === "PUBLISHED";
+    if (lineageId && becomesCurrent) await tx`update assemblies set is_current = false where lineage_id = ${lineageId}`;
     const [row] = await tx<{ id: string; lineageId: string }[]>`
       insert into assemblies (company_id, lineage_id, version, code, name, description, division_id, category_id, trade_key, estimate_unit, primary_input, inputs, derived,
         status, is_current, source_assembly_id, created_by, published_at)
       values (${args.companyId}, coalesce(${lineageId}::uuid, gen_random_uuid()), ${version}, ${d.code}, ${d.name}, ${d.description ?? null}, ${div?.id ?? null}, ${categoryId},
-        ${d.tradeKey}, ${d.estimateUnit}, ${d.primaryInput}, ${tx.json(d.inputs as never)}, ${tx.json(d.derived as never)}, ${args.status}, true, ${args.sourceAssemblyId ?? null},
+        ${d.tradeKey}, ${d.estimateUnit}, ${d.primaryInput}, ${tx.json(d.inputs as never)}, ${tx.json(d.derived as never)}, ${args.status}, ${becomesCurrent}, ${args.sourceAssemblyId ?? null},
         ${args.userId}, ${args.status === "PUBLISHED" ? new Date() : null})
       returning id, lineage_id`;
     assemblyId = row.id;

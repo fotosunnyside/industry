@@ -28,14 +28,15 @@ export interface BuilderProps {
   onTest: (draft: AssemblyDraft, inputs: Record<string, number | null>, modifiers: Record<string, string>) => Promise<{ ok: true; data?: AssemblyResult } | { ok: false; error: string }>;
   afterSaveHref: (id: string) => string;
   statuses: string[];
+  defaultStatus?: string;
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40) || "item";
 
-export function AssemblyBuilder({ initial, existingId, laborRoles, mode, onSave, onTest, afterSaveHref, statuses }: BuilderProps) {
+export function AssemblyBuilder({ initial, existingId, laborRoles, mode, onSave, onTest, afterSaveHref, statuses, defaultStatus }: BuilderProps) {
   const router = useRouter();
   const [d, setD] = useState<AssemblyDraft>(initial);
-  const [status, setStatus] = useState(statuses[statuses.length - 1]);
+  const [status, setStatus] = useState(defaultStatus ?? statuses[statuses.length - 1]);
   const [saving, startSave] = useTransition();
   const [testing, startTest] = useTransition();
   const [testInputs, setTestInputs] = useState<Record<string, number | null>>(() => Object.fromEntries(initial.inputs.map((i) => [i.key, i.defaultValue ?? null])));
