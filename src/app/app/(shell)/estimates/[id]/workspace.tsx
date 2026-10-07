@@ -36,6 +36,7 @@ import {
   deleteEstimateAction,
   duplicateEstimateAction,
   removeEstimateItemAction,
+  saveEstimateAsTemplateAction,
   saveItemToCatalogAction,
   updateEstimateDetailsAction,
   updateEstimateItemAction,
@@ -136,6 +137,21 @@ export function EstimateWorkspace({ computed, project, client, proposals, sugges
                     }
                   >
                     <Copy /> Duplicate estimate
+                  </DropdownMenuItem>
+                )}
+                {canEdit && (
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      const name = prompt("Template name", e.title);
+                      if (!name) return;
+                      start(async () => {
+                        const res = await saveEstimateAsTemplateAction(e.id, name);
+                        if (!res.ok) toast.error(res.error);
+                        else toast.success("Saved as a company template");
+                      });
+                    }}
+                  >
+                    <Save /> Save as template
                   </DropdownMenuItem>
                 )}
                 {canEdit && (

@@ -647,3 +647,43 @@ export async function deleteEstimateAction(estimateId: string): Promise<ActionRe
     return undefined;
   });
 }
+
+/** Save an estimate's scope structure (assemblies + measurements) as a reusable company template. */
+export async function saveEstimateAsTemplateAction(estimateId: string, name: string): Promise<ActionResult<{ id: string }>> {
+  return run(async () => {
+    const ctx = await requireEditor();
+    if (!ctx.can.reusableAssemblies) throw new UserError("Company templates are included in Solo and above.");
+    const n = z.string().trim().min(2).max(120).parse(name);
+    return withTenant(ctx.user.id, async (tx) => {
+      const [e] = await tx<{ description: string | null }[]>`select description from estimates where id = ${estimateId} and company_id = ${ctx.company.id}`;
+      if (!e) throw new UserError("Estimate not found.");
+      const sections = await tx<{ id: string; name: string; tradeKey: string; displayOrder: number }[]>`select id, name, trade_key, display_order from estimate_sections where estimate_id = ${estimateId} order by display_order`;
+      const [t] = await tx<{ id: string }[]>`
+        insert into templates (company_id, name, description, trade_key, project_type, sample_description, created_by)
+        values (${ctx.company.id}, ${n}, ${"Saved from an estimate"}, ${sections[0]?.tradeKey ?? "general"}, ${n}, ${e.description}, ${ctx.user.id}) returning id`;
+      for (const s of sections) {
+        const [ts] = await tx<{ id: string }[]>`insert into template_sections (template_id, name, trade_key, display_order) values (${t.id}, ${s.name}, ${s.tradeKey}, ${s.displayOrder}) returning id`;
+        const lines = await tx<{ assemblyCode: string; inputs: Record<string, number | null>; modifierSelections: Record<string, string>; displayOrder: number }[]>`
+          select assembly_code, inputs, modifier_selections, display_order from estimate_assemblies where section_id = ${s.id} order by display_order`;
+        for (const l of lines) {
+          const inputs = Object.fromEntries(Object.entries(l.inputs).filter(([, v]) => typeof v === "number"));
+          await tx`insert into template_items (template_section_id, assembly_code, default_inputs, modifier_selections, display_order)
+                   values (${ts.id}, ${l.assemblyCode}, ${tx.json(inputs)}, ${tx.json(l.modifierSelections)}, ${l.displayOrder})`;
+        }
+      }
+      return { id: t.id };
+    });
+  });
+}
+
+export async function deleteTemplateAction(templateId: string): Promise<ActionResult> {
+  return run(async () => {
+    const ctx = await requireEditor();
+    await withTenant(ctx.user.id, async (tx) => {
+      const [r] = await tx`delete from templates where id = ${templateId} and company_id = ${ctx.company.id} returning id`;
+      if (!r) throw new UserError("Only company templates can be deleted.");
+    });
+    revalidatePath("/app/templates");
+    return undefined;
+  });
+}
