@@ -7,6 +7,7 @@ import { withService } from "@/lib/db";
 import { config, isGoogleAuthEnabled, isSupabaseAuthEnabled } from "@/lib/config";
 import { hashPassword, randomToken, sha256, verifyPassword } from "@/lib/auth/password";
 import { clearSession, createLocalSession } from "@/lib/auth/session";
+import { getCurrentUser } from "@/lib/auth/context";
 import { supabaseServer } from "@/lib/auth/supabase";
 import { sendEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
@@ -175,4 +176,27 @@ export async function resetPasswordAction(_: AuthState, form: FormData): Promise
   if (!user) return { error: "This reset link is invalid or has expired. Request a new one." };
   await createLocalSession(user.userId, user.email);
   redirect("/app");
+}
+
+/** Change password while signed in (Security settings). Requires the current password in local mode. */
+export async function changePasswordAction(form: FormData): Promise<{ ok: boolean; error?: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Please sign in." };
+  const next = Password.safeParse(form.get("password"));
+  if (!next.success) return { ok: false, error: next.error.issues[0].message };
+  if (form.get("password") !== form.get("confirm")) return { ok: false, error: "Passwords don't match." };
+  if (!rateLimit(`change-password:${user.id}`, 5, 15 * 60 * 1000).ok) return { ok: false, error: "Too many attempts. Try again in a few minutes." };
+
+  if (isSupabaseAuthEnabled()) {
+    const supabase = await supabaseServer();
+    const { error } = await supabase.auth.updateUser({ password: next.data });
+    return error ? { ok: false, error: "Couldn't update your password. Sign in again and retry." } : { ok: true };
+  }
+  const current = String(form.get("current") ?? "");
+  return withService(async (tx) => {
+    const [row] = await tx<{ passwordHash: string }[]>`select password_hash from local_credentials where user_id = ${user.id}`;
+    if (!row || !(await verifyPassword(current, row.passwordHash))) return { ok: false, error: "Your current password is incorrect." };
+    await tx`update local_credentials set password_hash = ${await hashPassword(next.data)}, updated_at = now() where user_id = ${user.id}`;
+    return { ok: true };
+  });
 }
