@@ -1,5 +1,5 @@
 /* Starter catalog part 2: Roofing, Waterproofing, Windows & Doors, Insulation, Drywall, Painting. DEMO prices only. */
-import { ACCESS, OCCUPIED, alw, asm, der, eqp, inp, item, lab, laborModifier, mat, nest, oth, subc, wasteModifier, type SeedModifier } from "./dsl";
+import { OCCUPIED, alw, asm, der, eqp, inp, item, lab, laborModifier, mat, nest, oth, subc, type SeedModifier } from "./dsl";
 
 // ───────── ROOFING ─────────
 const SHINGLE_ARCH = item("MT-SHINGLE-ARCH", "Architectural asphalt shingles", "roofing", "MATERIAL", "BUNDLE", 38, { aliases: ["architectural shingles", "dimensional shingles", "laminated shingles"], packageQuantity: 3, packageUnit: "BUNDLE", coverageQuantity: 1, coverageUnit: "SQ" });

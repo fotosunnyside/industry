@@ -67,7 +67,6 @@ export default async function PriceIntelligencePage({ searchParams }: PageProps<
     return { costs, obs, usage };
   });
 
-  const now = Date.now();
   const rows = costs.map((c) => {
     const reference = obs.filter((o) => o.costItemId === c.costItemId && !o.own);
     const realRef = reference.filter((o) => !o.isDemo && o.sourceType !== "DEMO");
@@ -83,7 +82,7 @@ export default async function PriceIntelligencePage({ searchParams }: PageProps<
         geography: o.postalCode && o.postalCode === ctx.company.postalCode ? "POSTAL" : o.regionId && o.regionId === ctx.company.regionId ? "REGION" : "NATIONAL",
       })),
     );
-    const ageDays = Math.floor((now - new Date(c.updatedAt).getTime()) / 86_400_000);
+    const ageDays = daysSince(c.updatedAt);
     const diff = median ? (c.unitCost - median) / median : null;
     return { ...c, median, refCount: prices.length, demoOnly: realRef.length === 0 && reference.length > 0, confidence: confidence.level, ageDays, stale: ageDays > staleDays, diff };
   });
@@ -177,6 +176,10 @@ export default async function PriceIntelligencePage({ searchParams }: PageProps<
       )}
     </PageBody>
   );
+}
+
+function daysSince(d: string | Date): number {
+  return Math.floor((Date.now() - new Date(d).getTime()) / 86_400_000);
 }
 
 function Stat({ label, value, href, active, tone }: { label: string; value: number | string; href: string; active: boolean; tone?: "warning" }) {

@@ -297,7 +297,7 @@ const RULES: Rule[] = [
   { code: "IN-BATT-WALL", trade: "insulation", when: (c) => c.has(/insulat/) && c.has(/wall/) && !c.has(/blown|spray/), reason: "Wall insulation", inputs: (c) => [d("area_sf", c.m.areaSf)] },
   { code: "IN-SPRAY-FOAM", trade: "insulation", when: (c) => c.has(/spray foam/), reason: "Spray foam", inputs: (c) => [d("area_sf", c.m.areaSf)] },
   { code: "LS-SOD", trade: "landscaping", when: (c) => c.has(/\bsod\b/), reason: "Sod", inputs: (c) => [d("area_sf", c.m.areaSf)] },
-  { code: "LS-MULCH", trade: "landscaping", when: (c) => c.has(/mulch/), reason: "Mulch", inputs: (c) => [d("area_sf", null)] },
+  { code: "LS-MULCH", trade: "landscaping", when: (c) => c.has(/mulch/), reason: "Mulch", inputs: () => [d("area_sf", null)] },
   { code: "EX-PRESSURE-WASH", trade: "exterior", when: (c) => c.has(/pressure wash|power wash/), reason: "Pressure washing", inputs: (c) => [d("area_sf", c.m.areaSf)] },
 ];
 

@@ -40,6 +40,7 @@ function ProposalPdf({ doc }: { doc: ProposalDocument }) {
       <Page size="LETTER" style={s.page}>
         <View style={[s.header, { borderBottomColor: accent }]}>
           <View style={{ maxWidth: 300 }}>
+            {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image has no alt prop */}
             {doc.company.logoDataUri ? <Image src={doc.company.logoDataUri} style={s.logo} /> : null}
             <Text style={s.companyName}>{doc.company.name}</Text>
             {doc.company.address ? <Text style={s.small}>{doc.company.address}</Text> : null}

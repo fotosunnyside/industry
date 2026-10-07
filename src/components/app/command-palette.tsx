@@ -42,12 +42,10 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
   const [q, setQ] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
+  const visible = open && q.trim().length >= 2 ? results : [];
 
   useEffect(() => {
-    if (!open || q.trim().length < 2) {
-      setResults([]);
-      return;
-    }
+    if (!open || q.trim().length < 2) return;
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
       setLoading(true);
@@ -78,7 +76,7 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
         )}
         {!loading && q.trim().length >= 2 && <CommandEmpty>No results. Try “drywall”, “impact window” or a client name.</CommandEmpty>}
         {GROUPS.map((g) => {
-          const items = results.filter((r) => r.type === g.type);
+          const items = visible.filter((r) => r.type === g.type);
           if (!items.length) return null;
           return (
             <CommandGroup key={g.type} heading={g.label}>

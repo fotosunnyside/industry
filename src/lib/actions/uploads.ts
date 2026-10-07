@@ -53,6 +53,6 @@ export async function uploadScopeFilesAction(form: FormData): Promise<ActionResu
       await withTenant(ctx.user.id, (tx) => tx`update uploaded_files set analysis_status = ${status}, analysis = ${tx.json(analysis as unknown as Parameters<typeof tx.json>[0])}
         where id = any(${visual.map((v) => v.id)}) and company_id = ${ctx.company.id}`);
     }
-    return { files: saved.map(({ data: _d, ...rest }) => rest), analysis, text };
+    return { files: saved.map((f) => ({ ...f, data: undefined })), analysis, text };
   });
 }

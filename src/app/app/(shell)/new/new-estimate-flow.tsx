@@ -106,8 +106,8 @@ export function NewEstimateFlow({ templates, clients, initial, ai, limit }: Prop
     });
   };
 
-  const useTemplate = (id: string) => {
-    setTemplateOpen(false);
+  const applyTemplate = (id: string, fromDialog = true) => {
+    if (fromDialog) setTemplateOpen(false);
     startInterpret(async () => {
       const res = await templateScopeAction(id);
       if (!res.ok) {
@@ -127,7 +127,9 @@ export function NewEstimateFlow({ templates, clients, initial, ai, limit }: Prop
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    if (initial.templateId) useTemplate(initial.templateId);
+    // One-time deep link from the URL on mount; work runs in a transition, not a render cascade.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (initial.templateId) applyTemplate(initial.templateId, false);
     else if (initial.assemblyCode) {
       startInterpret(async () => {
         const res = await scopeItemForAssemblyAction(initial.assemblyCode!);
@@ -312,7 +314,7 @@ export function NewEstimateFlow({ templates, clients, initial, ai, limit }: Prop
             {ai.configured && ai.entitled ? "AI interprets your words into catalog scopes. It never sets prices." : "Industry's keyword interpreter maps your words to catalog scopes. Prices always come from your cost data."}
           </p>
         </div>
-        <TemplateDialog open={templateOpen} onOpenChange={setTemplateOpen} templates={templates} onPick={useTemplate} busy={interpreting} />
+        <TemplateDialog open={templateOpen} onOpenChange={setTemplateOpen} templates={templates} onPick={(id) => applyTemplate(id)} busy={interpreting} />
       </div>
     );
   }

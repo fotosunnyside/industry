@@ -108,6 +108,7 @@ export function CompanyForm({ values, canBrand, canEdit, logoUrl }: { values: Co
         <div className="space-y-1.5">
           <Label htmlFor="logo">Logo</Label>
           <div className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element -- authenticated file route, not optimizable */}
             {logoUrl && <img src={logoUrl} alt="" className="size-12 rounded-lg border object-contain" />}
             <Input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp" disabled={!canBrand || !canEdit} />
           </div>

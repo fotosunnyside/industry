@@ -20,7 +20,9 @@ export function useSpeech(onText: (text: string) => void) {
   const [error, setError] = useState<string | null>(null);
   const rec = useRef<SpeechRecognitionLike | null>(null);
   const cb = useRef(onText);
-  cb.current = onText;
+  useEffect(() => {
+    cb.current = onText;
+  }, [onText]);
 
   useEffect(() => {
     const w = window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike };
