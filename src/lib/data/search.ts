@@ -9,6 +9,7 @@ import type { Tx } from "@/lib/db";
 
 export interface AssemblyHit {
   id: string;
+  lineageId: string;
   code: string;
   name: string;
   tradeKey: string;
@@ -48,7 +49,7 @@ export async function searchAssemblies(tx: Tx, args: { companyId: string; q: str
   const trades = args.trades ?? [];
   return tx<AssemblyHit[]>`
     select * from (
-      select distinct on (a.lineage_id) a.id, a.code, a.name, a.trade_key, a.estimate_unit, a.description, (a.company_id is not null) as is_company,
+      select distinct on (a.lineage_id) a.id, a.lineage_id, a.code, a.name, a.trade_key, a.estimate_unit, a.description, (a.company_id is not null) as is_company,
         (case when ${q} = '' then 0 else greatest(similarity(a.name, ${q}), word_similarity(${q}, a.name), case when ${tsq} <> '' and a.search_text @@ to_tsquery('english', ${tsq || "x"}) then 0.6 else 0 end,
            coalesce((select max(0.5) from unnest(a.tags) t where t ilike '%' || ${q} || '%'), 0)) end
           + case when a.trade_key = any(${trades}) then 0.08 else 0 end

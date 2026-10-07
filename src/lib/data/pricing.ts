@@ -235,8 +235,8 @@ export async function resolveProductivity(
 ): Promise<Map<string, ProductivityResolution>> {
   const out = new Map<string, ProductivityResolution>();
   if (ids.length === 0) return out;
-  const rows = await tx<{ id: string; activityCode: string; activity: string; unit: string; laborHoursPerUnit: number | null; isDemo: boolean; crewSize: number | null; companyHours: number | null }[]>`
-    select p.id, p.activity_code, p.activity, p.unit, p.labor_hours_per_unit, p.is_demo, p.crew_size, cp.labor_hours_per_unit as company_hours
+  const rows = await tx<{ id: string; activityCode: string; activity: string; unit: string; laborHoursPerUnit: number | null; isDemo: boolean; crewSize: number | null; companyHours: number | null; ownedByCompany: boolean }[]>`
+    select p.id, p.activity_code, p.activity, p.unit, p.labor_hours_per_unit, p.is_demo, p.crew_size, cp.labor_hours_per_unit as company_hours, (p.company_id is not null) as owned_by_company
     from productivity_rates p
     left join company_productivity_rates cp on cp.productivity_rate_id = p.id and cp.company_id = ${ctx.companyId}
     where p.id = any(${ids})`;
@@ -249,7 +249,7 @@ export async function resolveProductivity(
         ...base,
         status: "RESOLVED",
         hoursPerUnit: r.laborHoursPerUnit,
-        source: r.isDemo ? "DEMO" : "REFERENCE",
+        source: r.ownedByCompany ? "COMPANY" : r.isDemo ? "DEMO" : "REFERENCE",
         isDemo: r.isDemo,
         note: r.isDemo ? "DEMO productivity assumption — confirm with your crew's production." : undefined,
       });

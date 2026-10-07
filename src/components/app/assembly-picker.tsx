@@ -9,6 +9,7 @@ import { tradeLabel } from "@/lib/trades";
 
 export interface AssemblyOption {
   id: string;
+  lineageId: string;
   code: string;
   name: string;
   tradeKey: string;
