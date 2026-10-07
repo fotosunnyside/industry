@@ -1,12 +1,20 @@
 {
-  "name": "industry-scaffold",
+  "name": "industry-estimating",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:e2e": "playwright test",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx --conditions=react-server scripts/seed.ts",
+    "db:reset": "tsx scripts/migrate.ts --reset && npm run db:seed",
+    "db:setup": "npm run db:migrate && npm run db:seed"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.132.0",

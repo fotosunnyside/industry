@@ -3,7 +3,9 @@
  * Usage: npm run db:migrate            (uses DATABASE_URL)
  *        npm run db:migrate -- --reset (drops and recreates the public schema first — local dev only)
  */
-import "dotenv/config";
+import { config as loadEnv } from "dotenv";
+loadEnv({ path: ".env.local" });
+loadEnv();
 import fs from "node:fs";
 import path from "node:path";
 import postgres from "postgres";
