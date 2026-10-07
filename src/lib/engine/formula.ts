@@ -170,7 +170,7 @@ class Parser {
   private logical(): FormulaNode {
     let left = this.ternary();
     while (this.peek().t === "op" && (this.peek().v === "&&" || this.peek().v === "||")) {
-      const op = this.next().v;
+      const op = String(this.next().v);
       const right = this.ternary();
       left = { type: "binary", op, left, right };
     }
@@ -193,10 +193,10 @@ class Parser {
   private comparison(): FormulaNode {
     const left = this.additive();
     const tk = this.peek();
-    if (tk.t === "op" && ["<", "<=", ">", ">=", "==", "!="].includes(tk.v)) {
+    if (tk.t === "op" && ["<", "<=", ">", ">=", "==", "!="].includes(String(tk.v))) {
       this.next();
       const right = this.additive();
-      return { type: "binary", op: tk.v, left, right };
+      return { type: "binary", op: String(tk.v), left, right };
     }
     return left;
   }
@@ -204,7 +204,7 @@ class Parser {
   private additive(): FormulaNode {
     let left = this.term();
     while (this.peek().t === "op" && (this.peek().v === "+" || this.peek().v === "-")) {
-      const op = this.next().v;
+      const op = String(this.next().v);
       left = { type: "binary", op, left, right: this.term() };
     }
     return left;
@@ -212,8 +212,8 @@ class Parser {
 
   private term(): FormulaNode {
     let left = this.power();
-    while (this.peek().t === "op" && ["*", "/", "%"].includes(this.peek().v)) {
-      const op = this.next().v;
+    while (this.peek().t === "op" && ["*", "/", "%"].includes(String(this.peek().v))) {
+      const op = String(this.next().v);
       left = { type: "binary", op, left, right: this.power() };
     }
     return left;
