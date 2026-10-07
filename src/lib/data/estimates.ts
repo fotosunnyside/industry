@@ -20,21 +20,8 @@ import { tradeLabel, tradeOrder } from "@/lib/trades";
 import { buildAssemblySnapshot } from "./snapshots";
 import type { PricingContext } from "./pricing";
 
-export const ESTIMATE_STATUSES = ["DRAFT", "READY", "SENT", "VIEWED", "ACCEPTED", "DECLINED", "WON", "LOST"] as const;
-export type EstimateStatus = (typeof ESTIMATE_STATUSES)[number];
-
-export const PROJECT_STATUSES = [
-  "LEAD",
-  "ESTIMATING",
-  "ESTIMATE_READY",
-  "PROPOSAL_SENT",
-  "ACCEPTED",
-  "SCHEDULED",
-  "IN_PROGRESS",
-  "COMPLETED",
-  "LOST",
-] as const;
-export type ProjectStatus = (typeof PROJECT_STATUSES)[number];
+export { ESTIMATE_STATUSES, PROJECT_STATUSES, type EstimateStatus, type ProjectStatus } from "@/lib/statuses";
+import type { EstimateStatus } from "@/lib/statuses";
 
 export interface EstimateRow {
   id: string;
