@@ -108,6 +108,19 @@ The console is for platform admins only, and both the pages and RLS enforce this
 - **Imports:** upload, map columns, validate and preview, then import. Uncertain rows go to the **Review Queue** to be approved, merged or rejected.
 - **Missing Items:** ranked by how many companies asked for them.
 
+## Invoices and the contributor network
+
+- **Invoices (`/app/invoices`):** contractors upload supplier invoices, receipts, POs or quotes as PDF, photo or CSV.
+  - CSV exports are parsed directly. PDFs and photos are read by Claude when `ANTHROPIC_API_KEY` is set; otherwise lines are typed in.
+  - Each line is matched to a catalog item: first by this company's remembered vendor wording, then SKU, then exact name or alias, then a fuzzy suggestion.
+  - The contractor confirms or skips every line. Line math and invoice totals are checked, and nothing is corrected silently.
+  - Confirmed lines become the company's own price observations (source `INVOICE`, dated by the invoice). The price engine ranks these as **Company actual cost**, ahead of saved costs and all reference data.
+- **Contributor network (`/admin/contributions`):** combines invoice prices from companies that opted in under Settings → Data & Privacy.
+  - Each company counts once, using its own median price.
+  - An item is shown, or can be published, only when at least 3 companies bought it in the last 12 months.
+  - Publishing creates an Industry reference observation from the median. It stores company counts and quartiles, never company identities.
+  - This builds Industry's proprietary price data.
+
 ## Going live
 
 1. **Database:** create a Supabase project. Set `DATABASE_URL` (use the transaction pooler with `DATABASE_PREPARE=false`) and run `npm run db:migrate`.

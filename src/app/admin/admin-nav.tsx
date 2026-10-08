@@ -14,6 +14,7 @@ export const ADMIN_NAV = [
   { href: "/admin/equipment", label: "Equipment" },
   { href: "/admin/productivity", label: "Productivity" },
   { href: "/admin/observations", label: "Price Observations" },
+  { href: "/admin/contributions", label: "Contributor Network" },
   { href: "/admin/regions", label: "Regions" },
   { href: "/admin/sources", label: "Sources" },
   { href: "/admin/imports", label: "Imports" },

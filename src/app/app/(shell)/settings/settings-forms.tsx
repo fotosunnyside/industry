@@ -530,7 +530,7 @@ export function DataContributionToggle({ optIn, canEdit }: { optIn: boolean; can
       <div className="space-y-1 text-sm">
         <div className="font-semibold text-navy">Contribute anonymized cost data</div>
         <p className="text-muted-foreground">
-          When on, aggregated and anonymized unit costs from your completed jobs may help improve Industry reference ranges. Client names, addresses, documents and
+          When on, aggregated and anonymized unit costs from your confirmed invoices and completed jobs may help improve Industry reference prices (only items bought by at least 3 companies are ever combined). Client names, addresses, documents and
           individual estimates are never shared. You can turn this off at any time; it is off by default.
         </p>
       </div>

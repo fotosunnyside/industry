@@ -20,6 +20,7 @@ export const UPLOAD_RULES = {
   PLAN: { types: ["application/pdf", "image/png", "image/jpeg"], maxBytes: 30 * 1024 * 1024 },
   SCOPE: { types: ["application/pdf", "text/plain", "image/png", "image/jpeg"], maxBytes: 15 * 1024 * 1024 },
   COST_DOCUMENT: { types: ["application/pdf", "image/png", "image/jpeg", "image/webp"], maxBytes: 15 * 1024 * 1024 },
+  INVOICE: { types: ["application/pdf", "image/png", "image/jpeg", "image/webp", "text/csv", "text/plain"], maxBytes: 15 * 1024 * 1024 },
   IMPORT: { types: ["text/csv", "application/json", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "text/plain", "application/vnd.ms-excel"], maxBytes: 25 * 1024 * 1024 },
   OTHER: { types: ["application/pdf", "image/png", "image/jpeg"], maxBytes: 10 * 1024 * 1024 },
 } as const;

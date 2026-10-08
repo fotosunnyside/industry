@@ -44,7 +44,7 @@ test("describe a job → confirm scope → priced estimate", async ({ page }) =>
 test("core app pages render", async ({ page }) => {
   const check = trackErrors(page);
   await signIn(page);
-  for (const path of ["/app/projects", "/app/clients", "/app/catalog", "/app/assemblies", "/app/templates", "/app/proposals", "/app/price-intelligence", "/app/analytics", "/app/company", "/app/settings/estimating", "/app/help"]) {
+  for (const path of ["/app/projects", "/app/clients", "/app/catalog", "/app/invoices", "/app/assemblies", "/app/templates", "/app/proposals", "/app/price-intelligence", "/app/analytics", "/app/company", "/app/settings/estimating", "/app/help"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(200);
     await expect(page.locator("h1").first()).toBeVisible();
@@ -92,7 +92,7 @@ test("Industry Data console is admin-only", async ({ page }) => {
 test("admin console renders for platform admins", async ({ page }) => {
   const check = trackErrors(page);
   await signIn(page, ADMIN);
-  for (const path of ["/admin", "/admin/quality", "/admin/assemblies", "/admin/items", "/admin/labor", "/admin/imports", "/admin/review", "/admin/missing"]) {
+  for (const path of ["/admin", "/admin/quality", "/admin/assemblies", "/admin/items", "/admin/labor", "/admin/contributions", "/admin/imports", "/admin/review", "/admin/missing"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(200);
     await expect(page.locator("h1").first()).toBeVisible();

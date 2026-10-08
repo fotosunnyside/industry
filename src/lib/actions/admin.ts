@@ -631,3 +631,44 @@ export async function importBlsWagesAction(form: FormData): Promise<ActionResult
     return { summary: `May ${s.year}: ${s.inserted} rates imported${parts.length ? ` (${parts.join(", ")})` : ""}, ${s.alreadyPresent} already present, ${s.regionsCreated} new regions.` };
   });
 }
+
+// ---------------------------------------------------------------- Contributor network
+
+const NETWORK_SOURCE = "Industry Estimating contributor network";
+
+/** Publishes an anonymized network median as an Industry reference observation. Recomputed server-side. */
+export async function publishContributionAction(costItemId: string, regionId: string | null, unit: string): Promise<ActionResult> {
+  return run(async () => {
+    const user = await requireAdmin();
+    uuid.parse(costItemId);
+    if (regionId) uuid.parse(regionId);
+    const u = z.string().min(1).max(12).parse(unit);
+    const { withService } = await import("@/lib/db");
+    const { contributionAggregates, MIN_COMPANIES, WINDOW_MONTHS } = await import("@/lib/data/contributions");
+    await withService(async (tx) => {
+      const [agg] = await contributionAggregates(tx, { costItemId, regionId, unit: u });
+      if (!agg || agg.companies < MIN_COMPANIES) throw new UserError(`Needs prices from at least ${MIN_COMPANIES} companies.`);
+      const [recent] = await tx`select 1 from contribution_publications where cost_item_id = ${costItemId} and region_id is not distinct from ${regionId}::uuid and unit = ${u} and created_at > now() - interval '30 days'`;
+      if (recent) throw new UserError("Already published in the last 30 days.");
+      let [src] = await tx<{ id: string }[]>`select id from pricing_sources where company_id is null and name = ${NETWORK_SOURCE}`;
+      if (!src) {
+        [src] = await tx<{ id: string }[]>`
+          insert into pricing_sources (name, source_type, publisher, retrieved_at, license_notes, verification_status, is_demo, notes, created_by)
+          values (${NETWORK_SOURCE}, 'INVOICE', 'Industry Estimating', now(), 'Proprietary. Anonymized aggregate of opted-in contractor invoices.', 'VERIFIED', false,
+            ${`Median of per-company medians from at least ${MIN_COMPANIES} companies over ${WINDOW_MONTHS} months. No company identities are stored with published prices.`}, ${user.id})
+          returning id`;
+      }
+      const windowStart = new Date(Date.now() - WINDOW_MONTHS * 30.44 * 86_400_000).toISOString().slice(0, 10);
+      const windowEnd = new Date().toISOString().slice(0, 10);
+      const [obs] = await tx<{ id: string }[]>`
+        insert into pricing_observations (cost_item_id, source_id, source_type, price, unit, region_id, observed_at, verification_status, sample_count, metadata, created_by)
+        values (${costItemId}, ${src.id}, 'INVOICE', ${agg.median}, ${u}, ${regionId}, now(), 'VERIFIED', ${agg.observations},
+          ${tx.json({ basis: "contributor_network", companies: agg.companies, p25: agg.p25, p75: agg.p75, windowStart, windowEnd })}, ${user.id})
+        returning id`;
+      await tx`insert into contribution_publications (cost_item_id, region_id, observation_id, unit, companies, observations, median, p25, p75, window_start, window_end, published_by)
+        values (${costItemId}, ${regionId}, ${obs.id}, ${u}, ${agg.companies}, ${agg.observations}, ${agg.median}, ${agg.p25}, ${agg.p75}, ${windowStart}, ${windowEnd}, ${user.id})`;
+    });
+    revalidatePath("/admin/contributions");
+    return undefined;
+  });
+}
