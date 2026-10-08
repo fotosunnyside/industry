@@ -16,7 +16,8 @@
     "db:reset": "tsx scripts/migrate.ts --reset && npm run db:seed",
     "db:setup": "npm run db:migrate && npm run db:seed",
     "test:integration": "vitest run tests/integration",
-    "db:seed:production": "tsx --conditions=react-server scripts/seed.ts --production"
+    "db:seed:production": "tsx --conditions=react-server scripts/seed.ts --production",
+    "data:bls": "tsx --conditions=react-server scripts/import-bls.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.132.0",
@@ -28,6 +29,7 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "cn": "^0.4.0",
+    "fflate": "0.8.2",
     "jose": "^6.2.12",
     "lucide-react": "^1.52.0",
     "next": "16.4.0",

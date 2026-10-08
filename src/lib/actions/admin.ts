@@ -601,3 +601,33 @@ export async function resolveReviewItemAction(id: string, decision: "APPROVE" | 
     return undefined;
   }, "/admin/review");
 }
+
+// ---------------------------------------------------------------- BLS wages
+
+/** Imports an official BLS OEWS file (.zip, .xlsx or .csv) as reference labor rates. */
+export async function importBlsWagesAction(form: FormData): Promise<ActionResult<{ summary: string }>> {
+  return run(async () => {
+    const user = await requireAdmin();
+    const file = form.get("file");
+    if (!(file instanceof File) || file.size === 0) throw new UserError("Choose the BLS OEWS file (.zip, .xlsx or .csv).");
+    if (file.size > 30 * 1024 * 1024) throw new UserError("That file is over 30 MB. Use the state or metro file, or the CLI (`npm run data:bls`).");
+    const yearRaw = String(form.get("year") ?? "").trim();
+    const year = yearRaw ? z.coerce.number().int().min(2000).max(2100).parse(yearRaw) : null;
+    const { readOewsFile, importOewsWages } = await import("@/lib/bls/import");
+    let parsed;
+    try {
+      parsed = await readOewsFile(Buffer.from(await file.arrayBuffer()), file.name);
+    } catch (e) {
+      throw new UserError(e instanceof Error ? e.message.slice(0, 300) : "Couldn't read the file.");
+    }
+    const s = await withTenant(user.id, (tx) =>
+      importOewsWages(tx, parsed, { userId: user.id, fileName: file.name, year, format: file.name.toLowerCase().endsWith(".csv") ? "CSV" : "XLSX" }).catch((e) => {
+        if (e instanceof Error && /survey year|No construction occupations/.test(e.message)) throw new UserError(e.message);
+        throw e;
+      }),
+    );
+    revalidatePath("/admin", "layout");
+    const parts = Object.entries(s.byAreaType).map(([k, v]) => `${v} ${k.toLowerCase()}`);
+    return { summary: `May ${s.year}: ${s.inserted} rates imported${parts.length ? ` (${parts.join(", ")})` : ""}, ${s.alreadyPresent} already present, ${s.regionsCreated} new regions.` };
+  });
+}

@@ -198,9 +198,13 @@ export async function resolveLaborRates(
   const company = await tx<{ laborRoleId: string; burdenedRate: number }[]>`
     select labor_role_id, burdened_rate from company_labor_rates where company_id = ${ctx.companyId} and labor_role_id = any(${roleIds})`;
   const refs = await tx<{ laborRoleId: string; burdenedRate: number; isDemo: boolean; regionId: string | null; sourceType: string }[]>`
-    select distinct on (labor_role_id) labor_role_id, burdened_rate, is_demo, region_id, source_type
-    from labor_rates where labor_role_id = any(${roleIds})
-    order by labor_role_id, (region_id is not distinct from ${ctx.regionId ?? null}::uuid) desc, is_demo asc, effective_date desc`;
+    select distinct on (lr.labor_role_id) lr.labor_role_id, lr.burdened_rate, lr.is_demo, lr.region_id, lr.source_type
+    from labor_rates lr left join regions g on g.id = lr.region_id
+    where lr.labor_role_id = any(${roleIds})
+      -- Only the company's own region or national data; never another state's wages.
+      and (lr.region_id is null or g.kind = 'NATIONAL' or lr.region_id = ${ctx.regionId ?? null}::uuid)
+    -- Real data before demo, local before national, newest first.
+    order by lr.labor_role_id, lr.is_demo asc, (lr.region_id is not distinct from ${ctx.regionId ?? null}::uuid) desc, lr.effective_date desc`;
   for (const r of roles) {
     const c = company.find((x) => x.laborRoleId === r.id);
     if (c) {

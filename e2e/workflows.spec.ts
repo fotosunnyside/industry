@@ -92,7 +92,7 @@ test("Industry Data console is admin-only", async ({ page }) => {
 test("admin console renders for platform admins", async ({ page }) => {
   const check = trackErrors(page);
   await signIn(page, ADMIN);
-  for (const path of ["/admin", "/admin/quality", "/admin/assemblies", "/admin/items", "/admin/imports", "/admin/review", "/admin/missing"]) {
+  for (const path of ["/admin", "/admin/quality", "/admin/assemblies", "/admin/items", "/admin/labor", "/admin/imports", "/admin/review", "/admin/missing"]) {
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(200);
     await expect(page.locator("h1").first()).toBeVisible();

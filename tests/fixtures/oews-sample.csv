@@ -1,0 +1,9 @@
+AREA,AREA_TITLE,AREA_TYPE,PRIM_STATE,NAICS,NAICS_TITLE,I_GROUP,OWN_CODE,OCC_CODE,OCC_TITLE,O_GROUP,TOT_EMP,EMP_PRSE,H_MEAN,A_MEAN,MEAN_PRSE,H_PCT10,H_PCT25,H_MEDIAN,H_PCT75,H_PCT90
+99,U.S.,1,US,000000,Cross-industry,cross-industry,1235,47-2031,Carpenters,detailed,"700,000",1.0,30.00,"62,400",0.5,18.00,22.00,28.00,36.00,45.00
+99,U.S.,1,US,236000,Construction of Buildings,sector,5,47-2031,Carpenters,detailed,"300,000",1.0,31.00,"64,480",0.5,19.00,23.00,29.00,37.00,46.00
+12,Florida,2,FL,000000,Cross-industry,cross-industry,1235,47-2031,Carpenters,detailed,"40,000",2.0,25.00,"52,000",1.0,16.00,20.00,24.00,29.00,35.00
+12,Florida,2,FL,000000,Cross-industry,cross-industry,1235,47-2181,Roofers,detailed,"15,000",3.0,23.00,"47,840",1.0,15.00,18.00,22.50,27.00,31.00
+12,Florida,2,FL,000000,Cross-industry,cross-industry,1235,47-1011,First-Line Supervisors,detailed,"30,000",2.0,40.00,"83,200",1.0,26.00,31.00,#,46.00,#
+12,Florida,2,FL,000000,Cross-industry,cross-industry,1235,47-4031,Fence Erectors,detailed,**,*,*,*,*,*,*,*,*,*
+45300,"Tampa-St. Petersburg-Clearwater, FL",4,FL,000000,Cross-industry,cross-industry,1235,47-2031,Carpenters,detailed,"8,000",4.0,24.00,"49,920",1.5,16.50,19.50,23.00,28.00,33.00
+12,Florida,2,FL,000000,Cross-industry,cross-industry,1235,15-1252,Software Developers,detailed,"60,000",2.0,60.00,"124,800",1.0,35.00,45.00,58.00,72.00,85.00

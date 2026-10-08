@@ -8,6 +8,7 @@ import { TRADES } from "@/lib/trades";
 import { ActionForm } from "../admin-client";
 import { F, S } from "../forms";
 import { AdminHeader, DataTable, Panel } from "../ui";
+import { BlsImport } from "./bls-import";
 
 export const metadata = { title: "Labor" };
 
@@ -30,6 +31,12 @@ export default async function LaborPage() {
   return (
     <div className="space-y-6">
       <AdminHeader title="Labor" description="Reference labor roles and burdened rates. New rates are appended — history is kept — and the newest effective rate is used. Companies' own rates always win." />
+      <Panel
+        title="Import BLS wages"
+        description={<>Download the national, state or metro file from <a href="https://www.bls.gov/oes/tables.htm" target="_blank" rel="noreferrer noopener" className="underline">BLS OEWS tables</a> and upload it here. Median hourly wages become public reference rates for the 16 trades, with employer FICA (7.65%) as the only burden. Re-importing a year adds nothing twice.</>}
+      >
+        <BlsImport />
+      </Panel>
       <DataTable head={["Role", "Current burdened rate", "Base wage", "Effective", "Source", "History", "Add a new rate"]} minWidth={1100}>
         {roles.map((r) => (
           <tr key={r.id} className="align-top">

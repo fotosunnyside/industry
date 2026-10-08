@@ -77,6 +77,7 @@ These accounts are for local development only. Don't seed them into a public dep
 | `npm run test:unit` | Cost Engine, price selection, confidence, snapshots, review, AI fallback, import validation |
 | `npm run test:integration` | RLS isolation tests. **Resets** the database in `TEST_DATABASE_URL` |
 | `npm run test:e2e` | Playwright workflows and mobile layout. Needs a build and a seeded DB. Set `PLAYWRIGHT_CHROMIUM_PATH` to use a preinstalled Chromium |
+| `npm run data:bls -- --file <oews file>` | Import BLS wages (national, state or metro) as reference labor rates. `--download --year 2024` fetches them directly when `BLS_CONTACT_EMAIL` is set |
 | `npm run db:seed:production` | Catalog + one admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`; no demo accounts |
 | `npm run db:migrate` / `db:seed` / `db:reset` | Apply migrations / seed / drop, re-migrate and re-seed (local only) |
 
@@ -113,7 +114,8 @@ The console is for platform admins only, and both the pages and RLS enforce this
 2. **Catalog and first admin:** run `ADMIN_EMAIL=you@company.com ADMIN_PASSWORD=… npm run db:seed:production`. This loads the catalog and one Industry admin. It never creates the demo company or the demo logins, and `npm run db:seed` refuses to run with `NODE_ENV=production`.
 3. **Hosting:** import the repo into Vercel and set the environment variables from `.env.example`. Required: `DATABASE_URL`, `SESSION_SECRET`, `PROPOSAL_LINK_SECRET`, `NEXT_PUBLIC_APP_URL`, plus the Supabase keys. Supabase Storage is required on Vercel because the server disk is temporary.
 4. **Optional services:** Stripe (point its webhook at `/api/billing/webhook`), Resend, `ANTHROPIC_API_KEY`, `SENTRY_DSN`.
-5. **Legal:** have counsel review `/terms` and `/privacy`, update `src/lib/legal.ts`, and set `reviewed: true`.
+5. **Real wages:** download the BLS OEWS national, state and metro files from https://www.bls.gov/oes/tables.htm and import them (Admin → Labor, or `npm run data:bls`). Median wages plus employer FICA replace demo wages wherever BLS publishes them; companies still add their own workers' comp and benefits.
+6. **Legal:** have counsel review `/terms` and `/privacy`, update `src/lib/legal.ts`, and set `reviewed: true`.
 
 Security notes:
 - Customer proposal links are signed with `PROPOSAL_LINK_SECRET`. The database stores only a nonce and a hash. Rotating the secret invalidates links already sent.
