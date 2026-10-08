@@ -69,7 +69,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="border-t bg-navy text-white/80">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:grid-cols-2 lg:grid-cols-5">
         <div className="space-y-3">
           <Logo inverted />
           <p className="text-sm text-white/60">Construction estimating, simplified. Tell us what you&apos;re building. We&apos;ll help you price the job.</p>
@@ -78,6 +78,7 @@ export function SiteFooter() {
           { title: "Product", links: [["/product", "How it works"], ["/cost-data", "Industry Cost Catalog"], ["/templates", "Templates"], ["/pricing", "Pricing"]] },
           { title: "Resources", links: [["/resources", "Estimating guides"], ["/resources#markup-vs-margin", "Markup vs. margin"], ["/resources#data", "Where our data comes from"]] },
           { title: "Account", links: [["/sign-in", "Sign in"], ["/sign-up", "Start free"], ["/forgot-password", "Reset password"]] },
+          { title: "Legal", links: [["/terms", "Terms of Service"], ["/privacy", "Privacy Policy"]] },
         ].map((col) => (
           <div key={col.title}>
             <div className="mb-3 text-xs font-semibold tracking-widest text-brand uppercase">{col.title}</div>

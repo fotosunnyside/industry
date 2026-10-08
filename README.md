@@ -77,6 +77,7 @@ These accounts are for local development only. Don't seed them into a public dep
 | `npm run test:unit` | Cost Engine, price selection, confidence, snapshots, review, AI fallback, import validation |
 | `npm run test:integration` | RLS isolation tests. **Resets** the database in `TEST_DATABASE_URL` |
 | `npm run test:e2e` | Playwright workflows and mobile layout. Needs a build and a seeded DB. Set `PLAYWRIGHT_CHROMIUM_PATH` to use a preinstalled Chromium |
+| `npm run db:seed:production` | Catalog + one admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`; no demo accounts |
 | `npm run db:migrate` / `db:seed` / `db:reset` | Apply migrations / seed / drop, re-migrate and re-seed (local only) |
 
 ## Project layout
@@ -105,6 +106,19 @@ The console is for platform admins only, and both the pages and RLS enforce this
 - **Reference data:** products with aliases, labor rates (history is kept), equipment, production rates, regions and sources (provenance).
 - **Imports:** upload, map columns, validate and preview, then import. Uncertain rows go to the **Review Queue** to be approved, merged or rejected.
 - **Missing Items:** ranked by how many companies asked for them.
+
+## Going live
+
+1. **Database:** create a Supabase project. Set `DATABASE_URL` (use the transaction pooler with `DATABASE_PREPARE=false`) and run `npm run db:migrate`.
+2. **Catalog and first admin:** run `ADMIN_EMAIL=you@company.com ADMIN_PASSWORD=… npm run db:seed:production`. This loads the catalog and one Industry admin. It never creates the demo company or the demo logins, and `npm run db:seed` refuses to run with `NODE_ENV=production`.
+3. **Hosting:** import the repo into Vercel and set the environment variables from `.env.example`. Required: `DATABASE_URL`, `SESSION_SECRET`, `PROPOSAL_LINK_SECRET`, `NEXT_PUBLIC_APP_URL`, plus the Supabase keys. Supabase Storage is required on Vercel because the server disk is temporary.
+4. **Optional services:** Stripe (point its webhook at `/api/billing/webhook`), Resend, `ANTHROPIC_API_KEY`, `SENTRY_DSN`.
+5. **Legal:** have counsel review `/terms` and `/privacy`, update `src/lib/legal.ts`, and set `reviewed: true`.
+
+Security notes:
+- Customer proposal links are signed with `PROPOSAL_LINK_SECRET`. The database stores only a nonce and a hash. Rotating the secret invalidates links already sent.
+- Sign-in, sign-up, password reset and public proposal actions are rate-limited through Postgres, so limits hold across all server instances.
+- Server and browser errors are logged as JSON and sent to Sentry when `SENTRY_DSN` is set. Cookies, headers, query strings and proposal tokens are never included.
 
 ## Data and licensing
 

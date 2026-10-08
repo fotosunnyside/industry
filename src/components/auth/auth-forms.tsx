@@ -118,6 +118,9 @@ export function SignUpForm({ next, google, plan }: { next?: string; google: bool
         </div>
         <FormError state={state} />
         <Submit pending={pending}>Create account</Submit>
+        <p className="text-center text-xs text-muted-foreground">
+          By creating an account you agree to the <Link href="/terms" className="underline">Terms of Service</Link> and <Link href="/privacy" className="underline">Privacy Policy</Link>.
+        </p>
       </form>
     </div>
   );

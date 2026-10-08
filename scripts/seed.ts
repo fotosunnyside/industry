@@ -2,7 +2,9 @@
  * Seeds the Industry Cost Catalog (structural assemblies + clearly labeled DEMO pricing)
  * and a demo company with realistic projects, estimates, proposals and actuals.
  *
- *   npm run db:seed            (idempotent for catalog; recreates demo company)
+ *   npm run db:seed              (development: catalog + demo company with public demo logins)
+ *   npm run db:seed:production   (catalog only + one Industry admin from ADMIN_EMAIL / ADMIN_PASSWORD;
+ *                                 never creates demo accounts)
  *
  * Runs with `--conditions=react-server` so server-only modules can be imported.
  */
@@ -611,11 +613,32 @@ async function seedDemo(tx: Tx, refs: { regionIds: Map<string, string>; itemIds:
   void tradeLabel;
 }
 
+/** Production: one Industry admin from the environment. An existing user is promoted; its password is left alone. */
+async function seedProductionAdmin(tx: Tx) {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD ?? "";
+  if (!email) {
+    console.log("ADMIN_EMAIL not set: no Industry admin created.");
+    return;
+  }
+  const [existing] = await tx<{ id: string }[]>`select id from users where lower(email) = ${email}`;
+  if (!existing && password.length < 12) throw new Error("Set ADMIN_PASSWORD (at least 12 characters) to create the Industry admin.");
+  const id = existing?.id ?? (await ensureUser(tx, email, "Industry Admin", password));
+  await tx`insert into platform_admins (user_id) values (${id}) on conflict do nothing`;
+  console.log(`Industry admin ready: ${email}`);
+}
+
 async function main() {
+  const production = process.argv.includes("--production");
+  if (process.env.NODE_ENV === "production" && !production) {
+    throw new Error("Refusing to create demo accounts with NODE_ENV=production. Use `npm run db:seed:production`.");
+  }
   const sql = createSql();
   try {
     const refs = await sql.begin(async (tx) => seedCatalog(tx));
-    if (!process.argv.includes("--catalog-only")) {
+    if (production) {
+      await sql.begin(async (tx) => seedProductionAdmin(tx));
+    } else if (!process.argv.includes("--catalog-only")) {
       await sql.begin(async (tx) => seedDemo(tx, refs));
     }
     const [{ a }] = await sql<{ a: number }[]>`select count(*)::int as a from assemblies where company_id is null`;

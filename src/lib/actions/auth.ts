@@ -39,7 +39,7 @@ export async function signUpAction(_: AuthState, form: FormData): Promise<AuthSt
   const fields = { fullName: String(form.get("fullName") ?? ""), email: String(form.get("email") ?? "") };
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields };
   const ip = await clientIp();
-  if (!rateLimit(`signup:${ip}`, 10, 60 * 60 * 1000).ok) return { error: "Too many sign-up attempts. Try again later.", fields };
+  if (!(await rateLimit(`signup:${ip}`, 10, 60 * 60 * 1000)).ok) return { error: "Too many sign-up attempts. Try again later.", fields };
   const next = safeNext(form.get("next"));
   const planRaw = String(form.get("plan") ?? "");
   const plan = ["FREE", "SOLO", "PRO", "COMPANY"].includes(planRaw) ? `&plan=${planRaw}` : "";
@@ -78,7 +78,7 @@ export async function signInAction(_: AuthState, form: FormData): Promise<AuthSt
   const fields = { email: String(form.get("email") ?? "") };
   if (!email.success || !password) return { error: "Enter your email and password.", fields };
   const ip = await clientIp();
-  if (!rateLimit(`signin:${ip}:${email.data}`, 8, 15 * 60 * 1000).ok) return { error: "Too many attempts. Wait a few minutes and try again.", fields };
+  if (!(await rateLimit(`signin:${ip}:${email.data}`, 8, 15 * 60 * 1000)).ok) return { error: "Too many attempts. Wait a few minutes and try again.", fields };
   const next = safeNext(form.get("next"));
 
   if (isSupabaseAuthEnabled()) {
@@ -120,7 +120,7 @@ export async function forgotPasswordAction(_: AuthState, form: FormData): Promis
   const email = Email.safeParse(form.get("email"));
   if (!email.success) return { error: "Enter a valid email address." };
   const ip = await clientIp();
-  if (!rateLimit(`forgot:${ip}`, 5, 60 * 60 * 1000).ok) return { error: "Too many requests. Try again later." };
+  if (!(await rateLimit(`forgot:${ip}`, 5, 60 * 60 * 1000)).ok) return { error: "Too many requests. Try again later." };
   const generic = "If an account exists for that email, we sent a password reset link.";
 
   if (isSupabaseAuthEnabled()) {
@@ -185,7 +185,7 @@ export async function changePasswordAction(form: FormData): Promise<{ ok: boolea
   const next = Password.safeParse(form.get("password"));
   if (!next.success) return { ok: false, error: next.error.issues[0].message };
   if (form.get("password") !== form.get("confirm")) return { ok: false, error: "Passwords don't match." };
-  if (!rateLimit(`change-password:${user.id}`, 5, 15 * 60 * 1000).ok) return { ok: false, error: "Too many attempts. Try again in a few minutes." };
+  if (!(await rateLimit(`change-password:${user.id}`, 5, 15 * 60 * 1000)).ok) return { ok: false, error: "Too many attempts. Try again in a few minutes." };
 
   if (isSupabaseAuthEnabled()) {
     const supabase = await supabaseServer();

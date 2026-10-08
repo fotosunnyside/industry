@@ -1,6 +1,6 @@
 import "server-only";
+import { ensureProposalToken } from "@/lib/proposal-links";
 import type { Tx } from "@/lib/db";
-import { randomToken } from "@/lib/auth/password";
 import { computeEstimate } from "./estimates";
 
 export interface ProposalScopeSection {
@@ -77,16 +77,17 @@ export async function createProposalFromEstimate(
   const scope = await buildProposalScope(tx, args.estimateId);
   const [{ num }] = await tx<{ num: string }[]>`select next_document_number(${args.companyId}, 'PROPOSAL') as num`;
   const validUntil = new Date(Date.now() + (settings?.proposalValidityDays ?? 30) * 86400000).toISOString().slice(0, 10);
-  const [p] = await tx<{ id: string }[]>`
-    insert into proposals (company_id, estimate_id, project_id, client_id, proposal_number, title, public_token, intro_message,
+  const [p] = await tx<{ id: string; linkNonce: string }[]>`
+    insert into proposals (company_id, estimate_id, project_id, client_id, proposal_number, title, intro_message,
       scope_sections, allowances, exclusions, terms, payment_schedule, valid_until, subtotal, tax, total, created_by)
-    values (${args.companyId}, ${args.estimateId}, ${est.projectId}, ${est.clientId}, ${num}, ${est.title}, ${randomToken(32)},
+    values (${args.companyId}, ${args.estimateId}, ${est.projectId}, ${est.clientId}, ${num}, ${est.title},
       ${args.introMessage ?? "Thank you for the opportunity to bid your project. Below is our proposal for the work described."},
       ${tx.json(scope.sections as unknown as Parameters<typeof tx.json>[0])}, ${scope.allowances.join("\n") || null},
       ${settings?.defaultExclusions ?? DEFAULT_EXCLUSIONS}, ${company?.defaultTerms ?? DEFAULT_TERMS},
       ${tx.json((settings?.defaultPaymentSchedule ?? []) as Parameters<typeof tx.json>[0])}, ${validUntil},
       ${scope.subtotal}, ${scope.tax}, ${scope.total}, ${args.userId})
-    returning id`;
+    returning id, link_nonce`;
+  await ensureProposalToken(tx, { ...p, publicTokenHash: null });
   let order = 0;
   for (const o of args.options ?? []) {
     await tx`

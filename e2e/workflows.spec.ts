@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { createHmac } from "node:crypto";
+import { config as loadEnv } from "dotenv";
 import postgres from "postgres";
 import { ADMIN, signIn, trackErrors } from "./helpers";
 
@@ -8,6 +10,11 @@ test("marketing site leads to sign up", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.goto("/pricing");
   await expect(page.getByText("Pro").first()).toBeVisible();
+  for (const path of ["/terms", "/privacy"]) {
+    const res = await page.goto(path);
+    expect(res?.status(), path).toBe(200);
+    await expect(page.locator("h1")).toBeVisible();
+  }
   check();
 });
 
@@ -47,9 +54,13 @@ test("core app pages render", async ({ page }) => {
 
 test("customer can view and accept a proposal; PDF downloads", async ({ page, request }) => {
   const sql = postgres(process.env.DATABASE_URL ?? "postgres://postgres:postgres@localhost:5432/industry", { max: 1 });
-  const [p] = await sql<{ public_token: string }[]>`select public_token from proposals where status in ('SENT', 'VIEWED') order by created_at limit 1`;
+  const [row] = await sql<{ id: string; link_nonce: string }[]>`select id, link_nonce from proposals where status in ('SENT', 'VIEWED') order by created_at limit 1`;
   await sql.end();
-  test.skip(!p, "No sent proposal in the seed");
+  test.skip(!row, "No sent proposal in the seed");
+  // Links are HMAC-derived; the database never stores them (see src/lib/proposal-links.ts).
+  loadEnv({ path: ".env.local", quiet: true });
+  const secret = process.env.PROPOSAL_LINK_SECRET || process.env.SESSION_SECRET!;
+  const p = { public_token: createHmac("sha256", secret).update(`proposal:${row.id}:${row.link_nonce}`).digest("base64url") };
   const check = trackErrors(page);
   await page.goto(`/proposal/${p.public_token}`);
   await expect(page.getByRole("button", { name: /Accept/ })).toBeVisible();

@@ -1,4 +1,5 @@
 import "server-only";
+import { ensureProposalToken, tokenHash } from "@/lib/proposal-links";
 import type { Tx } from "@/lib/db";
 import { readStoredFile } from "@/lib/storage";
 import type { ProposalScopeSection } from "./proposals";
@@ -46,7 +47,8 @@ export interface ProposalDocument {
 export async function loadProposalDocument(tx: Tx, where: { id?: string; token?: string }): Promise<ProposalDocument | null> {
   const [p] = await tx<{
     id: string;
-    publicToken: string;
+    linkNonce: string;
+    publicTokenHash: string | null;
     proposalNumber: string;
     title: string;
     status: string;
@@ -68,10 +70,11 @@ export async function loadProposalDocument(tx: Tx, where: { id?: string; token?:
     projectId: string;
     clientId: string | null;
   }[]>`
-    select id, public_token, proposal_number, title, status, created_at, sent_at, valid_until, intro_message, scope_sections, show_line_prices,
+    select id, link_nonce, public_token_hash, proposal_number, title, status, created_at, sent_at, valid_until, intro_message, scope_sections, show_line_prices,
            allowances, exclusions, terms, payment_schedule, subtotal, tax, total, selected_option_id, company_id, project_id, client_id
-    from proposals where ${where.id ? tx`id = ${where.id}` : tx`public_token = ${where.token ?? ""}`}`;
+    from proposals where ${where.id ? tx`id = ${where.id}` : tx`public_token_hash = ${tokenHash(where.token ?? "")}`}`;
   if (!p) return null;
+  const token = where.token ?? (await ensureProposalToken(tx, p));
   const [c] = await tx<{ name: string; phone: string | null; email: string | null; website: string | null; addressLine1: string | null; city: string | null; state: string | null; postalCode: string | null; licenseNumber: string | null; accentColor: string; proposalFooter: string | null; logoFileId: string | null }[]>`
     select name, phone, email, website, address_line1, city, state, postal_code, license_number, accent_color, proposal_footer, logo_file_id from companies where id = ${p.companyId}`;
   let logoDataUri: string | null = null;
@@ -100,7 +103,7 @@ export async function loadProposalDocument(tx: Tx, where: { id?: string; token?:
   const join = (...parts: (string | null)[]) => parts.filter(Boolean).join(", ") || null;
   return {
     id: p.id,
-    token: p.publicToken,
+    token,
     number: p.proposalNumber,
     title: p.title,
     status: p.status,

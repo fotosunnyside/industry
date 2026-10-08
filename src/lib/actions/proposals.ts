@@ -1,5 +1,6 @@
 "use server";
 
+import { ensureProposalToken, isWellFormedToken, newLinkNonce, proposalUrl, tokenHash } from "@/lib/proposal-links";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
@@ -7,10 +8,8 @@ import { withService, withTenant } from "@/lib/db";
 import { requireEditor } from "@/lib/auth/context";
 import { buildProposalScope, createProposalFromEstimate } from "@/lib/data/proposals";
 import { logActivity } from "@/lib/data/estimates";
-import { randomToken } from "@/lib/auth/password";
 import { rateLimit } from "@/lib/rate-limit";
 import { sendEmail } from "@/lib/email";
-import { config } from "@/lib/config";
 import { run, UserError, type ActionResult } from "./helpers";
 
 const OptionSchema = z.object({
@@ -93,11 +92,11 @@ export async function sendProposalAction(proposalId: string, toEmail?: string): 
   return run(async () => {
     const ctx = await requireEditor();
     return withTenant(ctx.user.id, async (tx) => {
-      const [p] = await tx<{ publicToken: string; status: string; estimateId: string; projectId: string; title: string; clientEmail: string | null; total: number }[]>`
-        select p.public_token, p.status, p.estimate_id, p.project_id, p.title, c.email as client_email, p.total
+      const [p] = await tx<{ id: string; linkNonce: string; publicTokenHash: string | null; status: string; estimateId: string; projectId: string; title: string; clientEmail: string | null; total: number }[]>`
+        select p.id, p.link_nonce, p.public_token_hash, p.status, p.estimate_id, p.project_id, p.title, c.email as client_email, p.total
         from proposals p left join clients c on c.id = p.client_id where p.id = ${proposalId} and p.company_id = ${ctx.company.id}`;
       if (!p) throw new UserError("Proposal not found.");
-      const url = `${config.appUrl}/proposal/${p.publicToken}`;
+      const url = proposalUrl(await ensureProposalToken(tx, p));
       const to = toEmail?.trim() || p.clientEmail;
       let delivered = false;
       if (to) {
@@ -118,7 +117,12 @@ export async function sendProposalAction(proposalId: string, toEmail?: string): 
 export async function regenerateProposalLinkAction(proposalId: string): Promise<ActionResult> {
   return run(async () => {
     const ctx = await requireEditor();
-    await withTenant(ctx.user.id, (tx) => tx`update proposals set public_token = ${randomToken(32)} where id = ${proposalId} and company_id = ${ctx.company.id}`);
+    await withTenant(ctx.user.id, async (tx) => {
+      const [p] = await tx<{ id: string; linkNonce: string }[]>`
+        update proposals set link_nonce = ${newLinkNonce()} where id = ${proposalId} and company_id = ${ctx.company.id} returning id, link_nonce`;
+      if (!p) throw new UserError("Proposal not found.");
+      await ensureProposalToken(tx, { ...p, publicTokenHash: null });
+    });
     revalidatePath(`/app/proposals/${proposalId}`);
     return undefined;
   });
@@ -141,10 +145,10 @@ async function clientMeta() {
 }
 
 async function loadByToken(token: string) {
-  if (!/^[A-Za-z0-9_-]{32,64}$/.test(token)) throw new UserError("This proposal link is invalid.");
+  if (!isWellFormedToken(token)) throw new UserError("This proposal link is invalid.");
   return withService(async (tx) => {
     const [p] = await tx<{ id: string; companyId: string; estimateId: string; projectId: string; status: string; validUntil: string | null; total: number; title: string }[]>`
-      select id, company_id, estimate_id, project_id, status, valid_until, total, title from proposals where public_token = ${token}`;
+      select id, company_id, estimate_id, project_id, status, valid_until, total, title from proposals where public_token_hash = ${tokenHash(token)}`;
     if (!p) throw new UserError("This proposal link is invalid or has been replaced.");
     return p;
   });
@@ -179,7 +183,7 @@ export async function decideProposalAction(token: string, input: z.input<typeof 
   return run(async () => {
     const d = DecisionSchema.parse(input);
     const meta = await clientMeta();
-    if (!rateLimit(`proposal:${token}:${meta.ip}`, 10, 60 * 60 * 1000).ok) throw new UserError("Too many attempts. Please try again later.");
+    if (!(await rateLimit(`proposal:${token}:${meta.ip}`, 10, 60 * 60 * 1000)).ok) throw new UserError("Too many attempts. Please try again later.");
     const p = await loadByToken(token);
     if (p.status === "ACCEPTED" || p.status === "DECLINED") throw new UserError(`This proposal was already ${p.status.toLowerCase()}.`);
     if (p.validUntil && new Date(`${p.validUntil}T23:59:59`) < new Date()) throw new UserError("This proposal has expired. Please contact the contractor for an updated proposal.");
@@ -219,7 +223,7 @@ export async function askProposalQuestionAction(token: string, input: { name: st
   return run(async () => {
     const d = z.object({ name: z.string().trim().min(2).max(120), email: z.string().trim().email().max(254).optional().or(z.literal("")), question: z.string().trim().min(5, "Write your question.").max(3000) }).parse(input);
     const meta = await clientMeta();
-    if (!rateLimit(`question:${token}:${meta.ip}`, 5, 60 * 60 * 1000).ok) throw new UserError("Too many questions. Please try again later.");
+    if (!(await rateLimit(`question:${token}:${meta.ip}`, 5, 60 * 60 * 1000)).ok) throw new UserError("Too many questions. Please try again later.");
     const p = await loadByToken(token);
     await withService(async (tx) => {
       await tx`insert into proposal_questions (proposal_id, company_id, name, email, question) values (${p.id}, ${p.companyId}, ${d.name}, ${d.email || null}, ${d.question})`;

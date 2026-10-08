@@ -15,7 +15,8 @@
     "db:seed": "tsx --conditions=react-server scripts/seed.ts",
     "db:reset": "tsx scripts/migrate.ts --reset && npm run db:seed",
     "db:setup": "npm run db:migrate && npm run db:seed",
-    "test:integration": "vitest run tests/integration"
+    "test:integration": "vitest run tests/integration",
+    "db:seed:production": "tsx --conditions=react-server scripts/seed.ts --production"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.132.0",
