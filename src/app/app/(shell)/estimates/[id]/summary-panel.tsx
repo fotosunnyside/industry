@@ -89,7 +89,7 @@ export function SummaryPanel({ estimate, totals, canEdit }: { estimate: Estimate
           <span className="font-semibold">TAX</span>
           <div className="flex items-center gap-2">
             <Select value={estimate.taxBasis} disabled={!canEdit} onValueChange={(v) => save({ taxBasis: v as EstimateRow["taxBasis"] })}>
-              <SelectTrigger className="h-8 w-28 bg-white text-xs"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Tax applies to" className="h-8 w-28 bg-white text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="SELLING_PRICE">On price</SelectItem>
                 <SelectItem value="MATERIALS">On materials</SelectItem>

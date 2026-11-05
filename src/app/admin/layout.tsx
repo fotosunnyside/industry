@@ -6,6 +6,7 @@ import { requirePlatformAdmin } from "@/lib/auth/context";
 import { withTenant } from "@/lib/db";
 import { signOutAction } from "@/lib/actions/auth";
 import { AdminNav } from "./admin-nav";
+import { DisplaySettings } from "@/components/a11y/display-settings";
 
 export const metadata: Metadata = { title: { default: "Industry Data", template: "%s · Industry Data" }, robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -26,11 +27,12 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         <AdminNav counts={{ "/admin/review": counts.review, "/admin/missing": counts.missing, "/admin/assemblies": counts.inReview }} />
         <div className="mt-4 hidden space-y-2 border-t border-white/10 pt-4 text-sm lg:mt-auto lg:block">
           <div className="truncate text-white/70">{user.email}</div>
+          <DisplaySettings variant="link" className="text-white/80" />
           <Link href="/app" className="flex items-center gap-1 text-white/80 hover:text-white"><ArrowLeft className="size-4" /> Back to app</Link>
           <form action={signOutAction}><button className="text-white/60 hover:text-white">Sign out</button></form>
         </div>
       </aside>
-      <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+      <main id="main" tabIndex={-1} className="min-w-0 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
     </div>
   );
 }

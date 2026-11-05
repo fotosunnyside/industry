@@ -82,9 +82,9 @@
   --brand-foreground: oklch(0.24 0.04 262);
   --navy: oklch(0.27 0.05 262);
   --steel: oklch(0.955 0.012 250);
-  --success: oklch(0.6 0.13 155);
+  --success: oklch(0.46 0.12 155);
   --warning: oklch(0.72 0.16 70);
-  --demo: oklch(0.6 0.17 300);
+  --demo: oklch(0.47 0.17 300);
   --chart-1: oklch(0.27 0.05 262);
   --chart-2: oklch(0.83 0.165 84);
   --chart-3: oklch(0.6 0.1 230);
@@ -139,5 +139,68 @@
 @media print {
   .no-print {
     display: none !important;
+  }
+}
+
+/* ── Accessibility ───────────────────────────────────────────── */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 100;
+  border-radius: 0.5rem;
+  background: var(--navy);
+  color: #fff;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  transition: top 0.1s;
+}
+.skip-link:focus {
+  top: 0.75rem;
+}
+/* Visible keyboard focus everywhere (WCAG 2.4.7). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+main:focus {
+  outline: none;
+}
+/* Display settings (components/a11y/display-settings.tsx). */
+html[data-text="large"] {
+  font-size: 112.5%;
+}
+html[data-text="xlarge"] {
+  font-size: 125%;
+}
+html[data-underline="on"] a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+html[data-contrast="high"] {
+  --muted-foreground: oklch(0.32 0.03 258);
+  --border: oklch(0.55 0.02 258);
+  --input: oklch(0.55 0.02 258);
+  --demo: oklch(0.38 0.17 300);
+}
+html[data-contrast="high"] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-width: 3px;
+}
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

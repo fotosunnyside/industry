@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { signOutAction } from "@/lib/actions/auth";
 import { switchCompanyAction } from "@/lib/actions/company";
 import { CommandPalette, useCommandPalette } from "./command-palette";
+import { DisplaySettings } from "@/components/a11y/display-settings";
 
 export const APP_NAV = [
   { href: "/app", label: "Dashboard", icon: Gauge, exact: true },
@@ -173,13 +174,14 @@ export function AppShell({ user, company, companies, children }: ShellProps) {
           onClick={() => palette.setOpen(true)}
           className="mx-1 mt-5 mb-4 flex items-center gap-2 rounded-lg border border-sidebar-border bg-sidebar-accent/50 px-3 py-2 text-sm text-sidebar-foreground/60 hover:text-white"
         >
-          <Search className="size-4" /> Search…
+          <Search className="size-4" aria-hidden /> Search…
           <kbd className="ml-auto rounded border border-sidebar-border px-1.5 text-[10px]">⌘K</kbd>
         </button>
         <div className="flex-1 overflow-y-auto px-1">
           <NavLinks isAdmin={user.isPlatformAdmin} />
         </div>
         <div className="mt-3 border-t border-sidebar-border pt-3">
+          <DisplaySettings variant="sidebar" className="mb-1" />
           <AccountMenu user={user} company={company} companies={companies} />
         </div>
       </aside>
@@ -191,6 +193,7 @@ export function AppShell({ user, company, companies, children }: ShellProps) {
           <span className="font-display text-sm font-extrabold tracking-[0.16em] text-navy">INDUSTRY</span>
         </Link>
         <div className="flex items-center gap-1">
+          <DisplaySettings />
           <Button variant="ghost" size="icon" onClick={() => palette.setOpen(true)} aria-label="Search">
             <Search />
           </Button>
@@ -200,7 +203,7 @@ export function AppShell({ user, company, companies, children }: ShellProps) {
         </div>
       </header>
 
-      <main className="pb-24 lg:pb-0">{children}</main>
+      <main id="main" tabIndex={-1} className="pb-24 lg:pb-0">{children}</main>
 
       {/* Mobile bottom navigation */}
       <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t bg-white lg:hidden" aria-label="Primary">

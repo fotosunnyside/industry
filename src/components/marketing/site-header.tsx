@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
+import { DisplaySettings } from "@/components/a11y/display-settings";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -78,7 +79,7 @@ export function SiteFooter() {
           { title: "Product", links: [["/product", "How it works"], ["/cost-data", "Industry Cost Catalog"], ["/templates", "Templates"], ["/pricing", "Pricing"]] },
           { title: "Resources", links: [["/resources", "Estimating guides"], ["/resources#markup-vs-margin", "Markup vs. margin"], ["/resources#data", "Where our data comes from"]] },
           { title: "Account", links: [["/sign-in", "Sign in"], ["/sign-up", "Start free"], ["/forgot-password", "Reset password"]] },
-          { title: "Legal", links: [["/terms", "Terms of Service"], ["/privacy", "Privacy Policy"]] },
+          { title: "Legal", links: [["/terms", "Terms of Service"], ["/privacy", "Privacy Policy"], ["/accessibility", "Accessibility"]] },
         ].map((col) => (
           <div key={col.title}>
             <div className="mb-3 text-xs font-semibold tracking-widest text-brand uppercase">{col.title}</div>
@@ -96,7 +97,10 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-white/50 sm:flex-row sm:justify-between sm:px-6">
-          <span>© {new Date().getFullYear()} Industry Estimating. All rights reserved.</span>
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>© {new Date().getFullYear()} Industry Estimating. All rights reserved.</span>
+            <DisplaySettings variant="link" />
+          </span>
           <span>Industry builds its own cost dataset. We do not reproduce proprietary third-party pricing databases.</span>
         </div>
       </div>

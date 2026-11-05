@@ -130,7 +130,7 @@ export function ProposalEditor({ doc, estimateId, viewCount, estimateTotal, publ
               {f.options.map((o, i) => (
                 <div key={i} className="grid gap-2 rounded-xl border p-3 sm:grid-cols-[110px_1fr_130px_auto]">
                   <Select value={o.tier} disabled={locked} onValueChange={(v) => setF({ ...f, options: f.options.map((x, k) => (k === i ? { ...x, tier: v as typeof o.tier } : x)) })}>
-                    <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Option tier" className="w-full"><SelectValue /></SelectTrigger>
                     <SelectContent>{["GOOD", "BETTER", "BEST", "OPTION"].map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
                   </Select>
                   <Input placeholder="Option name" value={o.name} disabled={locked} onChange={(e) => setF({ ...f, options: f.options.map((x, k) => (k === i ? { ...x, name: e.target.value } : x)) })} />

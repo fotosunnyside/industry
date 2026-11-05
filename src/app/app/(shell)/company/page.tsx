@@ -112,7 +112,7 @@ export default async function CompanyPage() {
           ) : data.production.length === 0 ? (
             <p className="py-6 text-sm text-muted-foreground">Record actual costs on completed projects and your production history will build up here.</p>
           ) : (
-            <div className="overflow-x-auto">
+            <div tabIndex={0} className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-sm">
                 <thead className="text-left text-xs text-muted-foreground uppercase">
                   <tr>
@@ -153,7 +153,7 @@ export default async function CompanyPage() {
         {data.productivity.length === 0 ? (
           <p className="text-sm text-muted-foreground">No company production rates yet. Reference rates are used until you set your own.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-sm">
               <thead className="text-left text-xs text-muted-foreground uppercase">
                 <tr><th className="py-2 font-semibold">Activity</th><th className="py-2 text-right font-semibold">Reference hrs/unit</th><th className="py-2 text-right font-semibold">Your hrs/unit</th></tr>

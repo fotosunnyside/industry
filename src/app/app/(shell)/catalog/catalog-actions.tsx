@@ -53,14 +53,14 @@ export function CatalogActions({ canEdit, initialQuery, createOnly }: { canEdit:
             <div className="space-y-1.5">
               <Label>Cost type</Label>
               <Select value={costType} onValueChange={setCostType}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Cost type" className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>{COST_TYPES.map((c) => <SelectItem key={c} value={c}>{c.toLowerCase()}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
               <Label>Division</Label>
               <Select value={trade} onValueChange={setTrade}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Division" className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>{TRADES.map((t) => <SelectItem key={t.key} value={t.key}>{t.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>

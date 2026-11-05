@@ -121,6 +121,18 @@ The console is for platform admins only, and both the pages and RLS enforce this
   - Publishing creates an Industry reference observation from the median. It stores company counts and quartiles, never company identities.
   - This builds Industry's proprietary price data.
 
+## Accessibility
+
+The target is WCAG 2.1 AA.
+- `e2e/accessibility.spec.ts` runs axe-core against the public pages, the customer proposal page, the contractor app (including larger-text and high-contrast modes) and the admin console. Any violation fails the run.
+- The app also includes:
+  - a skip link and labeled page landmarks;
+  - visible keyboard focus;
+  - support for the device's reduced-motion setting;
+  - optional display settings for text size, contrast, motion and link underlines (`components/a11y/display-settings.tsx`).
+- The public statement and the accessibility contact are at `/accessibility`.
+- Automated checks catch roughly a third to half of accessibility issues. Before launch, test the main flows with a screen reader: VoiceOver on iPhone and Mac, and NVDA on Windows.
+
 ## Going live
 
 1. **Database:** create a Supabase project. Set `DATABASE_URL` (use the transaction pooler with `DATABASE_PREPARE=false`) and run `npm run db:migrate`.

@@ -20,7 +20,7 @@ export default async function InvitePage({ searchParams }: PageProps<"/app/invit
         where i.token_hash = ${sha256(token)} and i.accepted_at is null and i.expires_at > now()`))[0]
     : undefined;
   return (
-    <main className="grid min-h-dvh place-items-center bg-steel/50 px-4 py-10">
+    <main id="main" tabIndex={-1} className="grid min-h-dvh place-items-center bg-steel/50 px-4 py-10">
       <div className="w-full max-w-md space-y-5 rounded-2xl border bg-white p-6 shadow-sm">
         <Logo />
         {!invite ? (

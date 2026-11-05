@@ -29,7 +29,7 @@ export function ProjectStatusSelect({ projectId, status, disabled }: { projectId
         })
       }
     >
-      <SelectTrigger className="w-44"><SelectValue>{<StatusBadge status={status} />}</SelectValue></SelectTrigger>
+      <SelectTrigger aria-label="Project status" className="w-44"><SelectValue>{<StatusBadge status={status} />}</SelectValue></SelectTrigger>
       <SelectContent>
         {PROJECT_STATUSES.map((s) => (
           <SelectItem key={s} value={s}><StatusBadge status={s} /></SelectItem>
@@ -110,7 +110,7 @@ export function ActualsEditor({ projectId, rows, canEdit, hasEstimate, status }:
         <p className="p-4 text-sm text-muted-foreground">{status === "COMPLETED" || status === "IN_PROGRESS" ? "Load the estimate's lines to start recording actual costs." : "Track actuals once work begins."}</p>
       ) : (
         <>
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-sm">
               <thead className="bg-steel/60 text-[11px] text-muted-foreground">
                 <tr>
@@ -199,7 +199,7 @@ export function CostDocuments({ projectId, docs, actuals, canEdit }: { projectId
           }}
         >
           <Select value={type} onValueChange={setType}>
-            <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Document type" className="w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
               {["INVOICE", "RECEIPT", "PURCHASE_ORDER", "SUBCONTRACTOR_INVOICE", "QUOTE"].map((t) => (
                 <SelectItem key={t} value={t}>{t.replace(/_/g, " ").toLowerCase()}</SelectItem>
@@ -210,7 +210,7 @@ export function CostDocuments({ projectId, docs, actuals, canEdit }: { projectId
           <Input name="amount" type="number" step="0.01" min={0} placeholder="Amount" />
           <Input name="documentDate" type="date" />
           <Select value={actualId} onValueChange={setActualId}>
-            <SelectTrigger className="w-full"><SelectValue placeholder="Link to scope (optional)" /></SelectTrigger>
+            <SelectTrigger aria-label="Link to scope" className="w-full"><SelectValue placeholder="Link to scope (optional)" /></SelectTrigger>
             <SelectContent>{actuals.map((a) => <SelectItem key={a.id} value={a.id}>{a.description}</SelectItem>)}</SelectContent>
           </Select>
           <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-navy px-3 text-sm font-medium text-white">

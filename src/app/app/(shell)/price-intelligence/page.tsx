@@ -115,7 +115,7 @@ export default async function PriceIntelligencePage({ searchParams }: PageProps<
           action={<Link href="/app/catalog" className="text-sm font-semibold underline">Open the Cost Catalog</Link>}
         />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border bg-white">
+        <div tabIndex={0} className="overflow-x-auto rounded-2xl border bg-white">
           <table className="w-full min-w-[760px] text-sm">
             <thead className="bg-steel/60 text-left text-xs text-muted-foreground uppercase">
               <tr>

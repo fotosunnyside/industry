@@ -187,7 +187,7 @@ export function AssemblyLine({ line, projectId, canEdit, canSaveToCatalog }: { l
                 <div key={m.key} className="space-y-1">
                   <div className="text-xs font-medium">{m.label}</div>
                   <Select value={selected} disabled={!canEdit} onValueChange={(v) => act(() => updateAssemblyInputsAction(line.id, {}, { ...line.modifierSelections, [m.key]: v }))}>
-                    <SelectTrigger className="h-9 w-full bg-white"><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label={m.label} className="h-9 w-full bg-white"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {m.options.map((o) => (
                         <SelectItem key={o.key} value={o.key}>{o.label}</SelectItem>

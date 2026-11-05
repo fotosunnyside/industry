@@ -1,12 +1,13 @@
+import { DisplaySettings } from "@/components/a11y/display-settings";
 import { Logo } from "@/components/brand/logo";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[1fr_1.1fr]">
       <div className="flex flex-col px-5 py-6 sm:px-10">
-        <Logo />
+        <div className="flex items-center justify-between gap-2"><Logo /><DisplaySettings /></div>
         <div className="flex flex-1 items-center justify-center py-10">
-          <div className="w-full max-w-sm">{children}</div>
+          <main id="main" tabIndex={-1} className="w-full max-w-sm">{children}</main>
         </div>
       </div>
       <div className="relative hidden overflow-hidden bg-navy lg:block">

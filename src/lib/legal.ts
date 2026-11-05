@@ -8,6 +8,7 @@ export const LEGAL = {
   entityName: "Industry Estimating",
   contactEmail: "support@industryestimating.com",
   privacyEmail: "privacy@industryestimating.com",
+  accessibilityEmail: "accessibility@industryestimating.com",
   governingState: "Florida",
   effectiveDate: "October 8, 2026",
   reviewed: false,

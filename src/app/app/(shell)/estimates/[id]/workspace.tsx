@@ -109,7 +109,7 @@ export function EstimateWorkspace({ computed, project, client, proposals, sugges
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Select value={e.status} disabled={!canEdit} onValueChange={(status) => act(() => updateEstimateDetailsAction(e.id, { status }), "Status updated")}>
-              <SelectTrigger className="w-36"><SelectValue>{<StatusBadge status={e.status} />}</SelectValue></SelectTrigger>
+              <SelectTrigger aria-label="Estimate status" className="w-36"><SelectValue>{<StatusBadge status={e.status} />}</SelectValue></SelectTrigger>
               <SelectContent>
                 {STATUSES.map((s) => (
                   <SelectItem key={s} value={s}><StatusBadge status={s} /></SelectItem>
@@ -416,14 +416,14 @@ function ItemDialog({ open, onOpenChange, estimateId, onSaved }: { open: boolean
             <div className="space-y-1.5">
               <Label>Cost type</Label>
               <Select value={f.costType} onValueChange={(v) => setF({ ...f, costType: v })}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Cost type" className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>{COST_TYPES.map((c) => <SelectItem key={c} value={c}>{c.toLowerCase()}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
               <Label>Section</Label>
               <Select value={f.tradeKey} onValueChange={(v) => setF({ ...f, tradeKey: v })}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Section" className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>{TRADES.map((t) => <SelectItem key={t.key} value={t.key}>{t.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>

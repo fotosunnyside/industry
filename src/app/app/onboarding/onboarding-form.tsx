@@ -55,7 +55,15 @@ export function OnboardingForm({ defaults }: Props) {
   };
 
   return (
-    <form action={submit} className="space-y-6">
+    // onSubmit rather than a form action: React resets fields after every action,
+    // which would clear step 1's answers when moving to step 2.
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit(new FormData(e.currentTarget));
+      }}
+      className="space-y-6"
+    >
       <ol className="flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
         {["Your company", "Your work"].map((s, i) => (
           <li key={s} className="flex items-center gap-2">
@@ -100,7 +108,7 @@ export function OnboardingForm({ defaults }: Props) {
           <Label>Primary units</Label>
           <div className="grid grid-cols-2 gap-2">
             {(["imperial", "metric"] as const).map((u) => (
-              <button type="button" key={u} onClick={() => setUnits(u)} className={cn("rounded-xl border px-4 py-3 text-left text-sm", units === u ? "border-navy ring-2 ring-brand" : "bg-white")}>
+              <button type="button" key={u} aria-pressed={units === u} onClick={() => setUnits(u)} className={cn("rounded-xl border px-4 py-3 text-left text-sm", units === u ? "border-navy ring-2 ring-brand" : "bg-white")}>
                 <div className="font-semibold capitalize">{u}</div>
                 <div className="text-xs text-muted-foreground">{u === "imperial" ? "SF, LF, CY, gallons" : "m², m, m³, liters"}</div>
               </button>
@@ -131,6 +139,16 @@ export function OnboardingForm({ defaults }: Props) {
             );
           })}
         </div>
+        <label htmlFor="dataContribution" className="flex cursor-pointer items-start gap-3 rounded-xl border bg-white p-4">
+          <input id="dataContribution" name="dataContribution" type="checkbox" className="mt-1 size-4 shrink-0" />
+          <span className="space-y-1 text-sm">
+            <span className="block font-semibold text-navy">Help build better local prices (optional)</span>
+            <span className="block text-muted-foreground">
+              Share anonymized unit prices from the invoices you confirm. They&apos;re combined with other contractors&apos; prices only when at least 3 companies bought the
+              same item, and your company name, clients, addresses and estimates are never shared. You can turn this off anytime in Settings → Data &amp; Privacy.
+            </span>
+          </span>
+        </label>
       </div>
 
       <div className="flex gap-2">

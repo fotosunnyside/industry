@@ -1,4 +1,5 @@
 import path from "node:path";
+import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import postgres from "postgres";
 import { signIn, trackErrors } from "./helpers";
@@ -15,6 +16,8 @@ test("upload a supplier invoice CSV → review matches → confirm → becomes t
   await expect(page.getByText("→ Architectural asphalt shingles")).toBeVisible();
   await expect(page.getByText("Exact name match")).toBeVisible();
   await expect(page.getByText("Not matched to an item")).toBeVisible();
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`)).toEqual([]);
 
   await page.fill("#vendor", "ABC Supply — Tampa");
   await page.fill("#invoiceDate", "2026-09-30");

@@ -118,7 +118,7 @@ export default async function AnalyticsPage({ searchParams }: PageProps<"/app/an
             subtitle={data.variance.length ? `Across ${data.variance.length} projects: ${variancePct(varianceTotals.est, varianceTotals.act)} vs. estimate` : "Record actual costs on a project to compare"}
           >
             {data.variance.length ? (
-              <div className="overflow-x-auto">
+              <div tabIndex={0} className="overflow-x-auto">
                 <table className="w-full min-w-[420px] text-sm">
                   <thead className="text-left text-xs text-muted-foreground uppercase">
                     <tr><th className="py-2 font-semibold">Project</th><th className="py-2 text-right font-semibold">Estimated</th><th className="py-2 text-right font-semibold">Actual</th><th className="py-2 text-right font-semibold">Variance</th></tr>

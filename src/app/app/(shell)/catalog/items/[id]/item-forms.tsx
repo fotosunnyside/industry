@@ -68,7 +68,7 @@ export function ItemForms({ itemId, defaultUnit, company, canEdit, entitled, pos
             }}
           >
             <Select value={obs.sourceType} onValueChange={(v) => setObs({ ...obs, sourceType: v })}>
-              <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Observation source type" className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {["SUPPLIER", "INVOICE", "PURCHASE_ORDER", "CONTRACTOR_QUOTE", "SUBCONTRACTOR_QUOTE", "COMPLETED_JOB_ACTUAL", "RETAIL_REFERENCE", "MANUFACTURER"].map((s) => (
                   <SelectItem key={s} value={s}>{s.replace(/_/g, " ").toLowerCase()}</SelectItem>
@@ -81,8 +81,8 @@ export function ItemForms({ itemId, defaultUnit, company, canEdit, entitled, pos
             </div>
             <Input placeholder="Source (e.g. ABC Supply — quote #4411)" value={obs.sourceName} onChange={(e) => setObs({ ...obs, sourceName: e.target.value })} />
             <div className="grid grid-cols-2 gap-2">
-              <div className="space-y-1"><Label className="text-xs">Observed</Label><Input type="date" value={obs.observedAt} onChange={(e) => setObs({ ...obs, observedAt: e.target.value })} /></div>
-              <div className="space-y-1"><Label className="text-xs">Expires (quotes)</Label><Input type="date" value={obs.expirationDate} onChange={(e) => setObs({ ...obs, expirationDate: e.target.value })} /></div>
+              <div className="space-y-1"><Label htmlFor="obs-observed" className="text-xs">Observed</Label><Input id="obs-observed" type="date" value={obs.observedAt} onChange={(e) => setObs({ ...obs, observedAt: e.target.value })} /></div>
+              <div className="space-y-1"><Label htmlFor="obs-expires" className="text-xs">Expires (quotes)</Label><Input id="obs-expires" type="date" value={obs.expirationDate} onChange={(e) => setObs({ ...obs, expirationDate: e.target.value })} /></div>
             </div>
             <Input placeholder="ZIP" value={obs.postalCode} onChange={(e) => setObs({ ...obs, postalCode: e.target.value })} />
             <Button type="submit" variant="outline" className="w-full" disabled={pending}>Record observation</Button>

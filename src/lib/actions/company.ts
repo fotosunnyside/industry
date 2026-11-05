@@ -83,6 +83,11 @@ export async function completeOnboardingAction(form: FormData): Promise<ActionRe
                 ${data.pricingMethod === "MARGIN" ? data.profitPercent : 15}, ${data.taxPercent}, ${data.taxPercent > 0 ? "SELLING_PRICE" : "NONE"})
         on conflict (company_id) do update set overhead_percent = excluded.overhead_percent, pricing_method = excluded.pricing_method,
           markup_percent = excluded.markup_percent, margin_percent = excluded.margin_percent, tax_percent = excluded.tax_percent, tax_basis = excluded.tax_basis`;
+      // Data contribution is opt-in: only an explicit tick turns it on, and the consent is recorded.
+      if (form.get("dataContribution") === "on") {
+        await tx`update company_settings set data_contribution_opt_in = true, data_contribution_updated_at = now(), data_contribution_updated_by = ${user.id} where company_id = ${cid}`;
+        await tx`insert into data_contribution_consents (company_id, granted, scope, granted_by) values (${cid}, true, ${["ANONYMIZED_AGGREGATED_COSTS"]}, ${user.id})`;
+      }
       await tx`insert into activity_log (company_id, user_id, entity_type, entity_id, action, summary) values (${cid}, ${user.id}, 'company', ${cid}, 'onboarded', 'Company setup completed')`;
       return cid!;
     });

@@ -298,7 +298,7 @@ export function LaborRates({ rows, canEdit }: { rows: LaborRow[]; canEdit: boole
   const { pending, submit } = useSubmit();
   return (
     <div className="space-y-3">
-      <div className="overflow-x-auto rounded-xl border bg-white">
+      <div tabIndex={0} className="overflow-x-auto rounded-xl border bg-white">
         <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-steel/60 text-left text-xs text-muted-foreground uppercase">
             <tr><th className="px-3 py-2 font-semibold">Role</th><th className="px-3 py-2 text-right font-semibold">Reference rate</th><th className="px-3 py-2 text-right font-semibold">Your burdened rate</th><th className="px-3 py-2" /></tr>
@@ -374,7 +374,7 @@ export function ProductivityTable({ rows, canEdit }: { rows: ProductivityRow[]; 
   const { pending, submit } = useSubmit();
   const [values, setValues] = useState<Record<string, string>>({});
   return (
-    <div className="overflow-x-auto rounded-xl border bg-white">
+    <div tabIndex={0} className="overflow-x-auto rounded-xl border bg-white">
       <table className="w-full min-w-[640px] text-sm">
         <thead className="bg-steel/60 text-left text-xs text-muted-foreground uppercase">
           <tr><th className="px-3 py-2 font-semibold">Activity</th><th className="px-3 py-2 text-right font-semibold">Reference hrs/unit</th><th className="px-3 py-2 text-right font-semibold">Your hrs/unit</th><th className="px-3 py-2" /></tr>

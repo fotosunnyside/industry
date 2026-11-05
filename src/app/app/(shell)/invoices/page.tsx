@@ -43,7 +43,7 @@ export default async function InvoicesPage() {
       {rows.length === 0 ? (
         <EmptyState icon={Receipt} title="No invoices yet" description="Upload a PDF, a phone photo of a receipt, or a CSV export from your supplier's portal." />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border bg-white">
+        <div tabIndex={0} className="overflow-x-auto rounded-2xl border bg-white">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="bg-steel/60 text-left text-xs text-muted-foreground uppercase">
               <tr><th className="px-4 py-2.5 font-semibold">Vendor</th><th className="px-3 py-2.5 font-semibold">Date</th><th className="px-3 py-2.5 font-semibold">Number</th><th className="px-3 py-2.5 text-right font-semibold">Total</th><th className="px-3 py-2.5 text-right font-semibold">Prices recorded</th><th className="px-3 py-2.5 font-semibold">Status</th></tr>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo, Inter } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { DISPLAY_PREFS_SCRIPT } from "@/components/a11y/display-settings";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -22,8 +23,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${archivo.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${archivo.variable} h-full antialiased`}>
       <body className="min-h-full bg-background text-foreground">
+        {/* Applies saved display settings before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: DISPLAY_PREFS_SCRIPT }} />
+        <a href="#main" className="skip-link">Skip to main content</a>
         <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
         <Toaster position="top-center" richColors closeButton />
       </body>

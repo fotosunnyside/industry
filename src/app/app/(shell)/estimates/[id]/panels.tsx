@@ -110,7 +110,7 @@ export function IntelligencePanel({ data, entitled, estimateId }: { data: PriceI
           )}
         </div>
       </div>
-      <div className="overflow-x-auto rounded-2xl border bg-white">
+      <div tabIndex={0} className="overflow-x-auto rounded-2xl border bg-white">
         <div className="border-b px-4 py-3">
           <h3 className="font-semibold">Company history</h3>
           <p className="text-xs text-muted-foreground">Your own past estimates and recorded actual costs for the same assemblies.</p>

@@ -47,7 +47,7 @@ export function Panel({ title, description, actions, children, className }: { ti
 
 export function DataTable({ head, children, minWidth = 640, empty }: { head: React.ReactNode[]; children: React.ReactNode; minWidth?: number; empty?: string | false }) {
   return (
-    <div className="overflow-x-auto rounded-xl border bg-white">
+    <div tabIndex={0} className="overflow-x-auto rounded-xl border bg-white">
       <table className="w-full text-sm" style={{ minWidth }}>
         <thead className="bg-steel/60 text-left text-xs text-muted-foreground uppercase">
           <tr>{head.map((h, i) => <th key={i} className="px-3 py-2 font-semibold">{h}</th>)}</tr>

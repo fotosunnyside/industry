@@ -95,7 +95,7 @@ export function AssemblyBuilder({ initial, existingId, laborRoles, mode, onSave,
         <div className="space-y-1.5">
           <Label>Trade</Label>
           <Select value={d.tradeKey} onValueChange={(v) => setD({ ...d, tradeKey: v })}>
-            <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Trade" className="w-full"><SelectValue /></SelectTrigger>
             <SelectContent>{TRADES.map((t) => <SelectItem key={t.key} value={t.key}>{t.label}</SelectItem>)}</SelectContent>
           </Select>
         </div>
@@ -189,7 +189,7 @@ export function AssemblyBuilder({ initial, existingId, laborRoles, mode, onSave,
                   ) : c.costType === "LABOR" ? (
                     <Field label="Labor role">
                       <Select value={c.laborRoleId ?? undefined} onValueChange={(v) => setComp(i, { laborRoleId: v })}>
-                        <SelectTrigger className="w-full"><SelectValue placeholder="Choose role" /></SelectTrigger>
+                        <SelectTrigger aria-label="Labor role" className="w-full"><SelectValue placeholder="Choose role" /></SelectTrigger>
                         <SelectContent>{laborRoles.map((r) => <SelectItem key={r.id} value={r.id}>{r.name}{r.isCompany ? " (company)" : ""}</SelectItem>)}</SelectContent>
                       </Select>
                     </Field>
@@ -252,7 +252,7 @@ export function AssemblyBuilder({ initial, existingId, laborRoles, mode, onSave,
           {d.modifiers.map((m) => (
             <Field key={m.key} label={m.label}>
               <Select value={testMods[m.key] ?? m.options.find((o) => o.isDefault)?.key ?? m.options[0]?.key} onValueChange={(v) => setTestMods({ ...testMods, [m.key]: v })}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label={`Test option: ${m.label}`} className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>{m.options.map((o) => <SelectItem key={o.key} value={o.key}>{o.label}</SelectItem>)}</SelectContent>
               </Select>
             </Field>
@@ -265,7 +265,7 @@ export function AssemblyBuilder({ initial, existingId, laborRoles, mode, onSave,
                 {d.derived.map((dv) => <span key={dv.key}>{dv.label}: <strong className="text-foreground tabular">{result.variables[dv.key] !== undefined ? num(result.variables[dv.key], 4) : "—"}</strong></span>)}
               </div>
             )}
-            <div className="overflow-x-auto rounded-xl border">
+            <div tabIndex={0} className="overflow-x-auto rounded-xl border">
               <table className="w-full min-w-[640px] text-sm">
                 <thead className="bg-steel/60 text-[11px] text-muted-foreground">
                   <tr><th className="px-3 py-2 text-left">Component</th><th className="px-3 py-2 text-right">Base qty</th><th className="px-3 py-2 text-right">With waste</th><th className="px-3 py-2 text-right">Unit cost</th><th className="px-3 py-2 text-right">Hours</th><th className="px-3 py-2 text-right">Cost</th></tr>
@@ -291,7 +291,7 @@ export function AssemblyBuilder({ initial, existingId, laborRoles, mode, onSave,
 
       <div className="sticky bottom-20 z-10 flex flex-col gap-2 rounded-2xl border bg-white/95 p-3 shadow-lg backdrop-blur sm:flex-row sm:items-center sm:justify-end lg:bottom-4">
         <Select value={status} onValueChange={setStatus}>
-          <SelectTrigger className="w-full sm:w-44"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Save as status" className="w-full sm:w-44"><SelectValue /></SelectTrigger>
           <SelectContent>{statuses.map((s) => <SelectItem key={s} value={s}>{s.replace(/_/g, " ").toLowerCase()}</SelectItem>)}</SelectContent>
         </Select>
         <Button variant="brand" size="lg" onClick={save} disabled={saving}>{saving ? <Loader2 className="animate-spin" /> : <Save />} {existingId ? "Save new version" : "Save assembly"}</Button>
@@ -348,7 +348,7 @@ function UnitSelect({ value, onChange }: { value: string; onChange: (v: string) 
   const known = STANDARD_UNITS.some((u) => u.code === value);
   return (
     <Select value={known ? value : "__custom"} onValueChange={(v) => onChange(v === "__custom" ? value : v)}>
-      <SelectTrigger className="w-full"><SelectValue>{value}</SelectValue></SelectTrigger>
+      <SelectTrigger aria-label="Unit" className="w-full"><SelectValue>{value}</SelectValue></SelectTrigger>
       <SelectContent>
         {STANDARD_UNITS.map((u) => <SelectItem key={u.code} value={u.code}>{u.code} — {u.label}</SelectItem>)}
       </SelectContent>
@@ -445,16 +445,16 @@ function ModifiersEditor({ modifiers, componentKeys, onChange }: { modifiers: Dr
                     return (
                       <div key={ei} className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-2 text-xs">
                         <Select value={e.target} onValueChange={(v) => setE({ target: v as typeof e.target })}>
-                          <SelectTrigger className="h-7 w-44 bg-white text-xs"><SelectValue /></SelectTrigger>
+                          <SelectTrigger aria-label="Modifier effect target" className="h-7 w-44 bg-white text-xs"><SelectValue /></SelectTrigger>
                           <SelectContent>{["LABOR_HOURS", "MATERIAL_QUANTITY", "WASTE_PERCENT", "MATERIAL_COST", "EQUIPMENT_COST", "SUBCONTRACTOR_COST", "COMPONENT_QUANTITY"].map((t) => <SelectItem key={t} value={t}>{t.toLowerCase().replace(/_/g, " ")}</SelectItem>)}</SelectContent>
                         </Select>
                         <Select value={e.operation} onValueChange={(v) => setE({ operation: v as "MULTIPLY" | "ADD" })}>
-                          <SelectTrigger className="h-7 w-24 bg-white text-xs"><SelectValue /></SelectTrigger>
+                          <SelectTrigger aria-label="Modifier effect operation" className="h-7 w-24 bg-white text-xs"><SelectValue /></SelectTrigger>
                           <SelectContent><SelectItem value="MULTIPLY">× multiply</SelectItem><SelectItem value="ADD">+ add</SelectItem></SelectContent>
                         </Select>
                         <Input type="number" step="any" className="h-7 w-20 bg-white text-xs" value={e.value} onChange={(ev) => setE({ value: Number(ev.target.value) })} />
                         <Select value={e.componentKeys?.[0] ?? "__all"} onValueChange={(v) => setE({ componentKeys: v === "__all" ? undefined : [v] })}>
-                          <SelectTrigger className="h-7 w-40 bg-white text-xs"><SelectValue /></SelectTrigger>
+                          <SelectTrigger aria-label="Components affected" className="h-7 w-40 bg-white text-xs"><SelectValue /></SelectTrigger>
                           <SelectContent><SelectItem value="__all">all relevant components</SelectItem>{componentKeys.map((k) => <SelectItem key={k} value={k}>{k}</SelectItem>)}</SelectContent>
                         </Select>
                         <Button size="icon-xs" variant="ghost" aria-label="Remove effect" onClick={() => upd(i, { ...m, options: m.options.map((x, k) => (k === oi ? { ...x, effects: x.effects.filter((_, z) => z !== ei) } : x)) })}><Trash2 /></Button>

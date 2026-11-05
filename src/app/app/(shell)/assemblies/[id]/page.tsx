@@ -38,7 +38,7 @@ export default async function AssemblyPage({ params }: PageProps<"/app/assemblie
       {d.description && <p className="max-w-3xl text-muted-foreground">{d.description}</p>}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
-          <section className="overflow-x-auto rounded-2xl border bg-white">
+          <section tabIndex={0} aria-label="Components" className="overflow-x-auto rounded-2xl border bg-white">
             <div className="border-b px-4 py-3"><h2 className="font-semibold">Components</h2></div>
             <table className="w-full min-w-[720px] text-sm">
               <thead className="bg-steel/60 text-left text-[11px] text-muted-foreground">

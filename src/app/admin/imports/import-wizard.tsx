@@ -116,7 +116,7 @@ export function ImportWizard({ sources, fields }: { sources: { id: string; name:
             </select>
             <p className="text-xs text-muted-foreground">Missing a source? <Link href="/admin/sources" className="underline">Add it first</Link>.</p>
           </div>
-          <div className="overflow-x-auto rounded-xl border">
+          <div tabIndex={0} className="overflow-x-auto rounded-xl border">
             <table className="w-full min-w-[600px] text-xs">
               <thead className="bg-steel/60 text-left"><tr>{file.headers.map((h, i) => <th key={i} className="px-2 py-1.5 font-semibold">{h}</th>)}</tr></thead>
               <tbody className="divide-y">{file.rows.slice(0, 5).map((r, i) => <tr key={i}>{file.headers.map((_, j) => <td key={j} className="max-w-48 truncate px-2 py-1.5">{r[j]}</td>)}</tr>)}</tbody>

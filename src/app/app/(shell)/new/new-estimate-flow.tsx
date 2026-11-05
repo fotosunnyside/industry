@@ -429,7 +429,7 @@ export function NewEstimateFlow({ templates, clients, initial, ai, limit }: Prop
                             <div key={m.key} className="space-y-1">
                               <Label className="text-xs">{m.label}</Label>
                               <Select value={m.selected} onValueChange={(v) => updateItem(i.uid, (x) => ({ ...x, modifiers: x.modifiers.map((y) => (y.key === m.key ? { ...y, selected: v } : y)) }))}>
-                                <SelectTrigger className="w-full">
+                                <SelectTrigger aria-label={m.label} className="w-full">
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -479,7 +479,7 @@ export function NewEstimateFlow({ templates, clients, initial, ai, limit }: Prop
               {clientMode === "existing" && (
                 <div className="space-y-1.5 sm:col-span-2">
                   <Select value={clientId} onValueChange={setClientId}>
-                    <SelectTrigger className="w-full"><SelectValue placeholder="Choose a client" /></SelectTrigger>
+                    <SelectTrigger aria-label="Client" className="w-full"><SelectValue placeholder="Choose a client" /></SelectTrigger>
                     <SelectContent>
                       {clients.map((c) => (
                         <SelectItem key={c.id} value={c.id}>{c.name}{c.address ? ` — ${c.address}` : ""}</SelectItem>
